@@ -25,4 +25,3 @@ __all__ = [
     "merge_glossary",
     "validate_state",
 ]
-
