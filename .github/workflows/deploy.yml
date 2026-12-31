@@ -36,12 +36,13 @@ jobs:
         run: |
           PYTHONPATH=src python - <<'EOF'
           import json, pathlib, shutil
-          from datetime import datetime, timezone
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
           from anomaly_cal.engine import build_bundle
 
           state = json.loads(pathlib.Path("data/state.json").read_text(encoding="utf-8"))
           glossary = json.loads(pathlib.Path("data/glossary.json").read_text(encoding="utf-8"))
-          as_of = datetime.now(timezone.utc).date().isoformat()
+          as_of = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
           commit = pathlib.Path(".git/HEAD").read_text(encoding="utf-8").strip() if pathlib.Path(".git/HEAD").exists() else "HEAD"
 
           bundle = build_bundle(state, glossary, as_of_date=as_of, source_commit=commit)
