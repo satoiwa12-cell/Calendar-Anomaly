@@ -97,6 +97,9 @@ def fetch_fred_releases(
     api_key: str | None,
     releases: dict[int, tuple[str, str]] | None = None,
     include_past_diagnostics: bool = True,
+    sort_order: str = "desc",
+    limit: int = 10000,
+    offset: int = 0,
 ) -> tuple[list[dict[str, Any]], SourceReport]:
     if not api_key:
         return [], SourceReport("fred", "skipped", warnings=["FRED_API_KEY not set"])
@@ -105,6 +108,9 @@ def fetch_fred_releases(
     events: list[dict[str, Any]] = []
     warnings: list[str] = []
     today_str = datetime.now(JST).date().isoformat()
+    safe_limit = max(1, min(int(limit), 10000))
+    safe_offset = max(0, int(offset))
+    safe_sort = sort_order.lower() if sort_order.lower() in {"asc", "desc"} else "desc"
 
     for release_id, (label, level) in target_releases.items():
         params = urllib.parse.urlencode({
@@ -112,8 +118,9 @@ def fetch_fred_releases(
             "api_key": api_key,
             "file_type": "json",
             "include_release_dates_with_no_data": "true",
-            "sort_order": "desc",
-            "limit": 200,
+            "sort_order": safe_sort,
+            "limit": safe_limit,
+            "offset": safe_offset,
         })
         url = f"https://api.stlouisfed.org/fred/release/dates?{params}"
         try:
@@ -136,6 +143,7 @@ def fetch_fred_releases(
         raw_rows = payload.get("release_dates", [])
         raw_dates = [str(r.get("date", "")) for r in raw_rows if r.get("date")]
         max_date = max(raw_dates) if raw_dates else None
+        min_date = min(raw_dates) if raw_dates else None
         future_count = 0
 
         for date_str in raw_dates:
@@ -157,7 +165,8 @@ def fetch_fred_releases(
         if future_count == 0 and include_past_diagnostics:
             warnings.append(
                 f"release_id={release_id} ({label}): 0 upcoming dates >= {today_str} "
-                f"(raw_count={len(raw_dates)}, max_date={max_date})"
+                f"(sort={safe_sort}, limit={safe_limit}, offset={safe_offset}, "
+                f"raw_count={len(raw_dates)}, min_date={min_date}, max_date={max_date})"
             )
 
     if any("fetch failed:" in w for w in warnings):
@@ -276,6 +285,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--jquants-plan", default=os.environ.get("JQUANTS_PLAN", "free"))
     parser.add_argument("--enable-aux", action="store_true", default=os.environ.get("ENABLE_AUX_CALENDAR_API") == "1")
+    parser.add_argument("--fred-sort", default=os.environ.get("FRED_SORT_ORDER", "desc"))
+    parser.add_argument("--fred-limit", type=int, default=int(os.environ.get("FRED_LIMIT", "10000")))
+    parser.add_argument("--fred-offset", type=int, default=int(os.environ.get("FRED_OFFSET", "0")))
     args = parser.parse_args(argv)
 
     state = json.loads(args.state.read_text(encoding="utf-8"))
@@ -292,7 +304,12 @@ def main(argv: list[str] | None = None) -> int:
     reports.append(cb_rep)
     all_events.extend(cb_events)
 
-    fred_events, fred_rep = fetch_fred_releases(os.environ.get("FRED_API_KEY"))
+    fred_events, fred_rep = fetch_fred_releases(
+        os.environ.get("FRED_API_KEY"),
+        sort_order=args.fred_sort,
+        limit=args.fred_limit,
+        offset=args.fred_offset,
+    )
     reports.append(fred_rep)
     all_events.extend(fred_events)
 
