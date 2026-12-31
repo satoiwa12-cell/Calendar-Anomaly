@@ -24,12 +24,13 @@ jobs:
       - name: Check full-width spaces and stray markers
         run: |
           python - <<'EOF'
-          import pathlib, sys
+          import pathlib, re, sys
           bad = []
+          marker = re.compile(r"\[span_\d+\]")
           for pattern in ("data/**/*.json", "src/**/*.py", "tests/**/*.py", ".github/workflows/*.yml"):
               for p in pathlib.Path(".").glob(pattern):
                   text = p.read_text(encoding="utf-8")
-                  if "\u3000" in text or "[span_" in text:
+                  if "\u3000" in text or marker.search(text):
                       bad.append(str(p))
           if bad:
               print("Invalid marker/space found:", ", ".join(bad), file=sys.stderr)
