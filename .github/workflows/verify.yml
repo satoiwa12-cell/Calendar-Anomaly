@@ -1,1 +1,62 @@
+name: Verify Calendar SSOT
 
+on:
+  pull_request:
+    paths:
+      - "data/**"
+      - "src/anomaly_cal/**"
+      - "tests/**"
+      - ".github/workflows/verify.yml"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check full-width spaces and stray markers
+        run: |
+          python - <<'EOF'
+          import pathlib, sys
+          bad = []
+          for pattern in ("data/**/*.json", "src/**/*.py", "tests/**/*.py", ".github/workflows/*.yml"):
+              for p in pathlib.Path(".").glob(pattern):
+                  text = p.read_text(encoding="utf-8")
+                  if "\u3000" in text or "[span_" in text:
+                      bad.append(str(p))
+          if bad:
+              print("Invalid marker/space found:", ", ".join(bad), file=sys.stderr)
+              sys.exit(1)
+          EOF
+
+      - name: Compile Python sources
+        run: python -m py_compile src/anomaly_cal/*.py tests/*.py
+
+      - name: Validate SSOT state and glossary
+        run: |
+          PYTHONPATH=src python - <<'EOF'
+          import json, pathlib
+          from anomaly_cal.engine import validate_state, merge_glossary, build_bundle
+
+          state = json.loads(pathlib.Path("data/state.json").read_text(encoding="utf-8"))
+          glossary = json.loads(pathlib.Path("data/glossary.json").read_text(encoding="utf-8"))
+
+          errs = validate_state(state)
+          if errs:
+              raise SystemExit("State validation failed:\n" + "\n".join(errs))
+
+          merged = merge_glossary(glossary)
+          bundle = build_bundle(state, glossary, as_of_date="2027-01-01", source_commit="pr-check")
+          print(f"OK: glossary={len(merged)}, l1={len(bundle['layers']['l1_base'])}, l2={len(bundle['layers']['l2_calendar'])}, l3={len(bundle['layers']['l3_overlays'])}")
+          EOF
+
+      - name: Run unit tests
+        run: |
+          PYTHONPATH=src pytest -q
