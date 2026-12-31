@@ -107,6 +107,7 @@ def fetch_fred_releases(
 
     for release_id, (label, level) in target_releases.items():
         params = urllib.parse.urlencode({
+            "release_id": release_id,
             "api_key": api_key,
             "file_type": "json",
             "include_release_dates_with_no_data": "true",
@@ -115,6 +116,17 @@ def fetch_fred_releases(
         url = f"https://api.stlouisfed.org/fred/release/dates?{params}"
         try:
             payload = _http_get_json(url)
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace").strip()
+            except Exception:
+                pass
+            msg = f"release_id={release_id} fetch failed: HTTP {exc.code} {exc.reason}"
+            if detail:
+                msg += f" ({detail})"
+            warnings.append(msg)
+            continue
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             warnings.append(f"release_id={release_id} fetch failed: {exc}")
             continue
@@ -312,4 +324,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
