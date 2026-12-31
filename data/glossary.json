@@ -1,1 +1,16 @@
+{
+  "base": {
+    "fomc": {
+      "id": "fomc",
+      "label": "FOMC",
+      "aliases": ["fed", "rates"]
+    },
+    "ex_div": {
+      "id": "ex_div",
+      "label": "配当権利落ち",
+      "aliases": ["dividend_ex"]
+    }
+  },
+  "overrides": {}
+}
 
