@@ -11,6 +11,14 @@ export function renderBundle(container, bundle) {
     ...(layers.l3_overlays || []).map((x) => ({ layer: "L3", ...x })),
   ];
 
+  if (entries.length === 0) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "表示対象のイベントはありません（SSOTのレイヤが空か、期限切れ／無効化されています）。";
+    list.appendChild(li);
+    return;
+  }
+
   for (const ev of entries) {
     const li = document.createElement("li");
     li.textContent = `[${ev.layer}] ${ev.date || ""} ${ev.title || ev.id}`;
@@ -22,4 +30,3 @@ export function renderError(container, err) {
   const meta = container.querySelector("#meta");
   meta.textContent = `Failed to load bundle: ${err instanceof Error ? err.message : String(err)}`;
 }
-
