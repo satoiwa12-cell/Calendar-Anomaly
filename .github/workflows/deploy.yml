@@ -1,1 +1,74 @@
+name: Build & Deploy Pages Bundle
 
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "data/**"
+      - "src/anomaly_cal/**"
+      - "web/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build read-only Pages artifact
+        run: |
+          PYTHONPATH=src python - <<'EOF'
+          import json, pathlib, shutil
+          from datetime import datetime, timezone
+          from anomaly_cal.engine import build_bundle
+
+          state = json.loads(pathlib.Path("data/state.json").read_text(encoding="utf-8"))
+          glossary = json.loads(pathlib.Path("data/glossary.json").read_text(encoding="utf-8"))
+          as_of = datetime.now(timezone.utc).date().isoformat()
+          commit = pathlib.Path(".git/HEAD").read_text(encoding="utf-8").strip() if pathlib.Path(".git/HEAD").exists() else "HEAD"
+
+          bundle = build_bundle(state, glossary, as_of_date=as_of, source_commit=commit)
+
+          out = pathlib.Path("site")
+          if out.exists():
+              shutil.rmtree(out)
+          shutil.copytree("web", out)
+          (out / "data").mkdir(parents=True, exist_ok=True)
+          (out / "state.bundle.json").write_text(
+              json.dumps(bundle, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
