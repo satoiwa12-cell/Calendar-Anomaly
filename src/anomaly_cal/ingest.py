@@ -96,6 +96,7 @@ def load_central_banks(path: Path | None) -> tuple[list[dict[str, Any]], SourceR
 def fetch_fred_releases(
     api_key: str | None,
     releases: dict[int, tuple[str, str]] | None = None,
+    include_past_diagnostics: bool = True,
 ) -> tuple[list[dict[str, Any]], SourceReport]:
     if not api_key:
         return [], SourceReport("fred", "skipped", warnings=["FRED_API_KEY not set"])
@@ -111,7 +112,8 @@ def fetch_fred_releases(
             "api_key": api_key,
             "file_type": "json",
             "include_release_dates_with_no_data": "true",
-            "realtime_start": today_str,
+            "sort_order": "desc",
+            "limit": 200,
         })
         url = f"https://api.stlouisfed.org/fred/release/dates?{params}"
         try:
@@ -131,10 +133,15 @@ def fetch_fred_releases(
             warnings.append(f"release_id={release_id} fetch failed: {exc}")
             continue
 
-        for row in payload.get("release_dates", []):
-            date_str = str(row.get("date", ""))
-            if not date_str or date_str < today_str:
+        raw_rows = payload.get("release_dates", [])
+        raw_dates = [str(r.get("date", "")) for r in raw_rows if r.get("date")]
+        max_date = max(raw_dates) if raw_dates else None
+        future_count = 0
+
+        for date_str in raw_dates:
+            if date_str < today_str:
                 continue
+            future_count += 1
             ev_id = make_event_id("fred", date_str, f"r{release_id}")
             events.append({
                 "id": ev_id,
@@ -147,7 +154,18 @@ def fetch_fred_releases(
                 "source": "fred_api",
             })
 
-    status = "ok" if not warnings else ("degraded" if events else "error")
+        if future_count == 0 and include_past_diagnostics:
+            warnings.append(
+                f"release_id={release_id} ({label}): 0 upcoming dates >= {today_str} "
+                f"(raw_count={len(raw_dates)}, max_date={max_date})"
+            )
+
+    if any("fetch failed:" in w for w in warnings):
+        status = "degraded" if events else "error"
+    elif warnings:
+        status = "degraded"
+    else:
+        status = "ok"
     return events, SourceReport("fred", status, fetched=len(events), warnings=warnings)
 
 
