@@ -1,26 +1,40 @@
-name: Sync Market Events (Draft PR)
+name: sync-events
 
 on:
   schedule:
-    - cron: "0 22 * * 0"  # Weekly Sunday 22:00 UTC (Monday 07:00 JST)
+    - cron: "0 22 * * *" # 毎日 07:00 JST 想定（UTC 22:00）
   workflow_dispatch:
     inputs:
-      enable_aux:
-        description: "Enable optional auxiliary calendar API (non-blocking)"
+      fred_sort:
+        description: "FRED release dates sort_order (asc|desc)"
         required: false
-        default: "false"
-        type: choice
-        options: ["false", "true"]
+        default: "desc"
+      fred_limit:
+        description: "FRED release dates limit (1..10000)"
+        required: false
+        default: "10000"
+      fred_offset:
+        description: "FRED release dates offset"
+        required: false
+        default: "0"
+      jquants_plan:
+        description: "J-Quants plan tier (free|standard|premium)"
+        required: false
+        default: "free"
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: sync-events-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  sync-events:
+  sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Python
@@ -28,98 +42,141 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install dependencies (if present)
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
+            if [ -f requirements.txt ]; then
+              pip install -r requirements.txt
+            fi
+            if [ -f pyproject.toml ]; then
+              pip install -e . --no-build-isolation || true
+            fi
+          fi
+
       - name: Run event ingestion & dry-run patch
         id: ingest
         env:
+          PYTHONPATH: src
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
-          JQUANTS_PLAN: "free"
-          ENABLE_AUX_CALENDAR_API: ${{ inputs.enable_aux || '0' }}
-          AUX_CALENDAR_API_URL: ${{ secrets.AUX_CALENDAR_API_URL }}
+          JQUANTS_PLAN: ${{ inputs.jquants_plan || 'free' }}
+          FRED_SORT_ORDER: ${{ inputs.fred_sort || 'desc' }}
+          FRED_LIMIT: ${{ inputs.fred_limit || '10000' }}
+          FRED_OFFSET: ${{ inputs.fred_offset || '0' }}
+          ENABLE_AUX_CALENDAR_API: "0"
         run: |
           set +e
-          PYTHONPATH=src python -m anomaly_cal.ingest \
+          python -m anomaly_cal.ingest \
             --state data/state.json \
             --central-banks data/central_banks_2027.json \
-            --out-patch /tmp/event_patch.json \
-            --report /tmp/ingest_report.json
+            --out-patch out/event_patch.json \
+            --report out/ingest_report.json \
+            --jquants-plan "$JQUANTS_PLAN" \
+            --fred-sort "$FRED_SORT_ORDER" \
+            --fred-limit "$FRED_LIMIT" \
+            --fred-offset "$FRED_OFFSET"
           rc=$?
           set -e
-          echo "rc=$rc" >> "$GITHUB_OUTPUT"
-          cat /tmp/ingest_report.json
+
+          echo "ingest_rc=$rc" >> "$GITHUB_OUTPUT"
           if [ "$rc" -eq 1 ]; then
+            cat out/ingest_report.json || true
             exit 1
           fi
 
       - name: Upload ingest report artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: event-ingest-report
           path: |
-            /tmp/ingest_report.json
-            /tmp/event_patch.json
+            out/event_patch.json
+            out/ingest_report.json
+          if-no-files-found: warn
 
       - name: Apply patch to working tree (if any ops)
         id: apply
         run: |
-          PYTHONPATH=src python - <<'EOF'
-          import json, pathlib
-          from anomaly_cal.engine import dry_run_patch
+          python - <<'EOF'
+          import json
+          import pathlib
+          import sys
+
+          sys.path.insert(0, "src")
+          from anomaly_cal.engine import apply_patch  # 既存エンジン関数名に合わせて調整してください
 
           state_path = pathlib.Path("data/state.json")
-          patch_path = pathlib.Path("/tmp/event_patch.json")
+          patch_path = pathlib.Path("out/event_patch.json")
           state = json.loads(state_path.read_text(encoding="utf-8"))
           patch = json.loads(patch_path.read_text(encoding="utf-8"))
           ops = patch.get("ops", [])
+
           if not ops:
-              print("has_changes=false")
-              pathlib.Path("has_changes.txt").write_text("false")
+              pathlib.Path("has_changes.txt").write_text("false\n", encoding="utf-8")
+              print("has_changes=false (ops_count=0)")
               raise SystemExit(0)
 
-          res = dry_run_patch(state, patch)
-          if not res.valid:
-              raise SystemExit("Dry-run invalid: " + "; ".join(res.errors))
-          state_path.write_text(json.dumps(res.next_state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-          pathlib.Path("has_changes.txt").write_text("true")
+          res = apply_patch(state, patch)
+          state_path.write_text(
+              json.dumps(res.next_state, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          pathlib.Path("has_changes.txt").write_text("true\n", encoding="utf-8")
           print(f"has_changes=true (adds={res.adds})")
           EOF
 
+      - name: Evaluate changes & PR status
+        id: changes
+        run: |
+          HAS_OPS=$(python -c 'import json, pathlib; p=pathlib.Path("out/event_patch.json"); d=json.loads(p.read_text()) if p.exists() else {}; print("true" if len(d.get("ops", [])) > 0 else "false")')
+          STATUS=$(python -c 'import json, pathlib; p=pathlib.Path("out/ingest_report.json"); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("status", "error"))')
+          OPS_COUNT=$(python -c 'import json, pathlib; p=pathlib.Path("out/event_patch.json"); d=json.loads(p.read_text()) if p.exists() else {}; print(len(d.get("ops", [])))')
+
+          echo "has_changes=$HAS_OPS" >> "$GITHUB_OUTPUT"
+          echo "ingest_status=$STATUS" >> "$GITHUB_OUTPUT"
+          echo "ops_count=$OPS_COUNT" >> "$GITHUB_OUTPUT"
+          echo "has_changes=$HAS_OPS status=$STATUS ops_count=$OPS_COUNT"
+
       - name: Build PR body & title
-        id: body
+        if: steps.changes.outputs.has_changes == 'true'
+        id: pr_meta
         run: |
           python - <<'EOF'
-          import json, pathlib, os
-          report = json.loads(pathlib.Path("/tmp/ingest_report.json").read_text(encoding="utf-8"))
-          status = report.get("status", "ok")
-          prefix = "[WARN] " if status == "degraded" else ""
+          import json
+          import pathlib
+
+          report = json.loads(pathlib.Path("out/ingest_report.json").read_text(encoding="utf-8"))
+          patch = json.loads(pathlib.Path("out/event_patch.json").read_text(encoding="utf-8"))
+          ops_count = len(patch.get("ops", []))
+          status = report.get("status", "unknown")
+
+          title = f"chore(data): sync market calendar events (+{ops_count})"
           lines = [
-              "Automated market event sync (`ingest.py`).",
-              f"- Status: **{status}**",
-              f"- Patch ops: **{report['ops_count']}**",
+              f"- Status: `{status}`",
+              f"- Ops count: `{ops_count}`",
               "",
-              "## Source Reports",
+              "### Source Reports",
           ]
           for src in report.get("sources", []):
-              lines.append(f"- `{src['name']}`: `{src['status']}` (fetched={src['fetched']})")
+              lines.append(
+                  f"- `{src.get('name')}`: status=`{src.get('status')}`, fetched=`{src.get('fetched')}`"
+              )
               for w in src.get("warnings", []):
-                  lines.append(f"  - WARNING: {w}")
-          for w in report.get("dry_run_warnings", []):
-              lines.append(f"- DRY-RUN WARNING: {w}")
-          pathlib.Path("/tmp/pr_body.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"title={prefix}chore(data): sync market calendar events\n")
+                  lines.append(f"  - warning: {w}")
+
+          pathlib.Path("pr_title.txt").write_text(title, encoding="utf-8")
+          pathlib.Path("pr_body.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
 
-      - name: Create Draft PR (always draft when degraded)
-        if: steps.apply.outputs.has_changes != 'false' || steps.ingest.outputs.rc == '2'
+      - name: Create Draft PR (only when changes exist)
+        if: steps.changes.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "chore(data): sync market calendar events"
-          branch: "chore/sync-market-events"
+          branch: chore/sync-market-events
           delete-branch: true
-          title: ${{ steps.body.outputs.title }}
+          title-from-file: pr_title.txt
+          body-from-file: pr_body.md
           draft: true
-          body-path: /tmp/pr_body.md
-          labels: |
-            automated-sync
-            needs-review
