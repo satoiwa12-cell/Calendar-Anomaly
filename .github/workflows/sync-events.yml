@@ -1,1 +1,125 @@
+name: Sync Market Events (Draft PR)
 
+on:
+  schedule:
+    - cron: "0 22 * * 0"  # Weekly Sunday 22:00 UTC (Monday 07:00 JST)
+  workflow_dispatch:
+    inputs:
+      enable_aux:
+        description: "Enable optional auxiliary calendar API (non-blocking)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-events:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run event ingestion & dry-run patch
+        id: ingest
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
+          JQUANTS_PLAN: "free"
+          ENABLE_AUX_CALENDAR_API: ${{ inputs.enable_aux || '0' }}
+          AUX_CALENDAR_API_URL: ${{ secrets.AUX_CALENDAR_API_URL }}
+        run: |
+          set +e
+          PYTHONPATH=src python -m anomaly_cal.ingest \
+            --state data/state.json \
+            --central-banks data/central_banks_2027.json \
+            --out-patch /tmp/event_patch.json \
+            --report /tmp/ingest_report.json
+          rc=$?
+          set -e
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          cat /tmp/ingest_report.json
+          if [ "$rc" -eq 1 ]; then
+            exit 1
+          fi
+
+      - name: Upload ingest report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-ingest-report
+          path: |
+            /tmp/ingest_report.json
+            /tmp/event_patch.json
+
+      - name: Apply patch to working tree (if any ops)
+        id: apply
+        run: |
+          PYTHONPATH=src python - <<'EOF'
+          import json, pathlib
+          from anomaly_cal.engine import dry_run_patch
+
+          state_path = pathlib.Path("data/state.json")
+          patch_path = pathlib.Path("/tmp/event_patch.json")
+          state = json.loads(state_path.read_text(encoding="utf-8"))
+          patch = json.loads(patch_path.read_text(encoding="utf-8"))
+          ops = patch.get("ops", [])
+          if not ops:
+              print("has_changes=false")
+              pathlib.Path("has_changes.txt").write_text("false")
+              raise SystemExit(0)
+
+          res = dry_run_patch(state, patch)
+          if not res.valid:
+              raise SystemExit("Dry-run invalid: " + "; ".join(res.errors))
+          state_path.write_text(json.dumps(res.next_state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          pathlib.Path("has_changes.txt").write_text("true")
+          print(f"has_changes=true (adds={res.adds})")
+          EOF
+
+      - name: Build PR body & title
+        id: body
+        run: |
+          python - <<'EOF'
+          import json, pathlib, os
+          report = json.loads(pathlib.Path("/tmp/ingest_report.json").read_text(encoding="utf-8"))
+          status = report.get("status", "ok")
+          prefix = "[WARN] " if status == "degraded" else ""
+          lines = [
+              "Automated market event sync (`ingest.py`).",
+              f"- Status: **{status}**",
+              f"- Patch ops: **{report['ops_count']}**",
+              "",
+              "## Source Reports",
+          ]
+          for src in report.get("sources", []):
+              lines.append(f"- `{src['name']}`: `{src['status']}` (fetched={src['fetched']})")
+              for w in src.get("warnings", []):
+                  lines.append(f"  - WARNING: {w}")
+          for w in report.get("dry_run_warnings", []):
+              lines.append(f"- DRY-RUN WARNING: {w}")
+          pathlib.Path("/tmp/pr_body.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"title={prefix}chore(data): sync market calendar events\n")
+          EOF
+
+      - name: Create Draft PR (always draft when degraded)
+        if: steps.apply.outputs.has_changes != 'false' || steps.ingest.outputs.rc == '2'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(data): sync market calendar events"
+          branch: "chore/sync-market-events"
+          delete-branch: true
+          title: ${{ steps.body.outputs.title }}
+          draft: true
+          body-path: /tmp/pr_body.md
+          labels: |
+            automated-sync
+            needs-review
