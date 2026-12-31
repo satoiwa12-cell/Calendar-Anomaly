@@ -4,8 +4,38 @@
   "disabled_ids": [],
   "layers": {
     "l1_base": [],
-    "l2_calendar": [],
+    "l2_calendar": [
+      {
+        "id": "cb_fomc_2027_01",
+        "date": "2027-01-28",
+        "title": "FOMC (Day 1-2 / Statement)",
+        "level": "high",
+        "polarity": "macro",
+        "tags": [
+          "fomc",
+          "fed",
+          "rates"
+        ],
+        "source": "central_banks_master",
+        "note": "Static master entry; verify exact JST statement time before merge.",
+        "source_layer": "l2_calendar"
+      },
+      {
+        "id": "cb_boj_2027_01",
+        "date": "2027-01-22",
+        "title": "BOJ Monetary Policy Meeting",
+        "level": "high",
+        "polarity": "macro",
+        "tags": [
+          "boj",
+          "rates",
+          "jp"
+        ],
+        "source": "central_banks_master",
+        "note": "Static master entry; verify exact JST announcement before merge.",
+        "source_layer": "l2_calendar"
+      }
+    ],
     "l3_overlays": []
   }
 }
-
