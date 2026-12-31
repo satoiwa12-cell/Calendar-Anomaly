@@ -4,6 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Alert-Only Market Calendar</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f6f7f9; color: #111; }
+    #app { max-width: 720px; margin: 16px auto; padding: 16px; background: #fff; border-radius: 12px; box-sizing: border-box; }
+    h1 { font-size: 1.35rem; margin: 0 0 8px; }
+    #meta { font-size: 0.9rem; color: #555; margin: 0 0 16px; }
+    #events { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    #events li { padding: 10px 12px; border: 1px solid #e2e6ec; border-radius: 8px; font-size: 0.95rem; }
+    #events li.empty { color: #666; background: #fafafa; border-style: dashed; }
+  </style>
 </head>
 <body>
   <main id="app">
@@ -14,4 +23,3 @@
   <script type="module" src="./main.js"></script>
 </body>
 </html>
-
