@@ -31,6 +31,8 @@
       showFatal("Unhandled Rejection", e.reason?.message || String(e.reason || e));
     });
 
+    if (appEl) appEl.textContent = "BOOT_TEST";
+
     try {
       const { CoreMod } = await import("./engine.js");
       const GlossaryMod = await import("./glossary.js");
