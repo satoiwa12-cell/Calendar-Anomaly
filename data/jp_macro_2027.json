@@ -1,1 +1,43 @@
+{
+  "year": 2027,
+  "timezone": "Asia/Tokyo",
+  "events": [
+    {
+      "id": "ev_jp_2027-02-15_gdp_1qe",
+      "date": "2027-02-15",
+      "title": "JP 実質GDP 1次速報 (2026 Q4, 08:50 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["jp", "gdp", "cao"],
+      "source": "cao_2027",
+      "verified": true
+    },
+    {
+      "id": "ev_jp_2027-03-09_gdp_2qe",
+      "date": "2027-03-09",
+      "title": "JP 実質GDP 2次速報 (2026 Q4, 08:50 JST)",
+      "level": "medium",
+      "polarity": "macro",
+      "tags": ["jp", "gdp", "cao"],
+      "source": "cao_2027",
+      "verified": true
+    },
+    {
+      "id": "ev_jp_2027-06-08_gdp_2qe",
+      "date": "2027-06-08",
+      "title": "JP 実質GDP 2次速報 (2027 Q1, 08:50 JST)",
+      "level": "medium",
+      "polarity": "macro",
+      "tags": ["jp", "gdp", "cao"],
+      "source": "cao_2027",
+      "verified": true
+    }
+  ],
+  "pending_sources": [
+    "全国CPI / 東京都区部CPI（総務省 月間公表予定表から補完）",
+    "日銀短観（日本銀行 4/7/10/12月公表予定から補完）",
+    "毎月勤労統計（厚生労働省）・鉱工業生産（経産省）・機械受注（内閣府）・貿易統計（財務省）・景気ウォッチャー調査（内閣府）",
+    "US PCE (r54) / 小売売上高 (r9) / 新規失業保険申請件数 (r180) / H.4.1 (r20) / ミシガン大（公式カレンダーから補完）"
+  ]
+}
 
