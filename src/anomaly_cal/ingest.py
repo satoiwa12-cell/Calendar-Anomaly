@@ -428,6 +428,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Ingest market calendar events into dry-run patch JSON.")
     parser.add_argument("--state", required=True, type=Path)
     parser.add_argument("--central-banks", type=Path, default=Path("data/central_banks_2027.json"))
+    parser.add_argument(
+        "--static-masters",
+        nargs="*",
+        type=Path,
+        default=DEFAULT_STATIC_MASTERS,
+        help="Static 2027 master JSON files to merge as l2_calendar candidates",
+    )
     parser.add_argument("--out-patch", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--jquants-plan", default=os.environ.get("JQUANTS_PLAN", "free"))
@@ -450,6 +457,15 @@ def main(argv: list[str] | None = None) -> int:
     cb_events, cb_rep = load_central_banks(args.central_banks)
     reports.append(cb_rep)
     all_events.extend(cb_events)
+
+    cb_resolved = args.central_banks.resolve() if args.central_banks else None
+    extra_paths = [
+        p for p in (args.static_masters or [])
+        if cb_resolved is None or p.resolve() != cb_resolved
+    ]
+    master_events, master_rep = load_static_masters(extra_paths)
+    reports.append(master_rep)
+    all_events.extend(master_events)
 
     fred_events, fred_rep = fetch_fred_releases(
         os.environ.get("FRED_API_KEY"),
