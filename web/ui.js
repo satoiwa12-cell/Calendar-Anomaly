@@ -851,7 +851,7 @@ export function createCalendarUI(container, deps) {
   }
 
   function handleExportJson() {
-    const res = storage.exportStateJson(state);
+    const res = storage.exportStateJson({ state, includeSnapshots: false });
     if (!res.ok) {
       setStatus("err", `エクスポート失敗: ${res.error}`);
       render();
@@ -1306,6 +1306,7 @@ export function createCalendarUI(container, deps) {
       const file = e.target.files?.[0];
       if (!file) return;
       const text = await file.text();
+      e.target.value = "";
       jsonTransferText = text;
       applyImportedJsonText(text);
     });
