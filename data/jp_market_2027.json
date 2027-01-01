@@ -1,1 +1,31 @@
+{
+  "year": 2027,
+  "events": [
+    { "id": "ev_jp_2027-01-08_sq", "date": "2027-01-08", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-02-12_sq", "date": "2027-02-12", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-03-12_major_sq", "date": "2027-03-12", "title": "JP メジャーSQ", "level": "high", "polarity": "market_regime", "tags": ["jp", "sq", "major_sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-04-09_sq", "date": "2027-04-09", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-05-14_sq", "date": "2027-05-14", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-06-11_major_sq", "date": "2027-06-11", "title": "JP メジャーSQ", "level": "high", "polarity": "market_regime", "tags": ["jp", "sq", "major_sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-07-09_sq", "date": "2027-07-09", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-08-13_sq", "date": "2027-08-13", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-09-10_major_sq", "date": "2027-09-10", "title": "JP メジャーSQ", "level": "high", "polarity": "market_regime", "tags": ["jp", "sq", "major_sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-10-08_sq", "date": "2027-10-08", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-11-12_sq", "date": "2027-11-12", "title": "JP ミニSQ", "level": "medium", "polarity": "market_regime", "tags": ["jp", "sq"], "source": "jpx_schedule_2027" },
+    { "id": "ev_jp_2027-12-10_major_sq", "date": "2027-12-10", "title": "JP メジャーSQ", "level": "high", "polarity": "market_regime", "tags": ["jp", "sq", "major_sq"], "source": "jpx_schedule_2027" },
+
+    { "id": "ev_jp_2027-01-27_ex_rights_last", "date": "2027-01-27", "title": "JP 権利付き最終日（1月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-02-24_ex_rights_last", "date": "2027-02-24", "title": "JP 権利付き最終日（2月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-03-29_ex_rights_last", "date": "2027-03-29", "title": "JP 権利付き最終日（3月末本決算集中）", "level": "high", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-04-27_ex_rights_last", "date": "2027-04-27", "title": "JP 権利付き最終日（4月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-05-27_ex_rights_last", "date": "2027-05-27", "title": "JP 権利付き最終日（5月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-06-28_ex_rights_last", "date": "2027-06-28", "title": "JP 権利付き最終日（6月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-07-28_ex_rights_last", "date": "2027-07-28", "title": "JP 権利付き最終日（7月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-08-27_ex_rights_last", "date": "2027-08-27", "title": "JP 権利付き最終日（8月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-09-28_ex_rights_last", "date": "2027-09-28", "title": "JP 権利付き最終日（9月末中間決算集中）", "level": "high", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-10-27_ex_rights_last", "date": "2027-10-27", "title": "JP 権利付き最終日（10月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-11-26_ex_rights_last", "date": "2027-11-26", "title": "JP 権利付き最終日（11月末銘柄）", "level": "low", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" },
+    { "id": "ev_jp_2027-12-28_ex_rights_last", "date": "2027-12-28", "title": "JP 権利付き最終日（12月末銘柄）", "level": "medium", "polarity": "market_regime", "tags": ["jp", "dividend", "rights"], "source": "monex_2027" }
+  ]
+}
 
