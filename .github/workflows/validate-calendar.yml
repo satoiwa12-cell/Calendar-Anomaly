@@ -3,26 +3,16 @@ name: Validate Calendar Data
 on:
   pull_request:
     paths:
-      - "data/calendar-state.json"
-      - "web/data/calendar-state.json"
-      - "web/engine.js"
-      - "web/glossary.js"
-      - "web/index.html"
-      - "web/ui.js"
-      - "web/repo_client.js"
-      - "web/patch_io.js"
+      - "data/**"
+      - "web/**"
+      - ".github/workflows/validate-calendar.yml"
   push:
     branches:
       - main
     paths:
-      - "data/calendar-state.json"
-      - "web/data/calendar-state.json"
-      - "web/engine.js"
-      - "web/glossary.js"
-      - "web/index.html"
-      - "web/ui.js"
-      - "web/repo_client.js"
-      - "web/patch_io.js"
+      - "data/**"
+      - "web/**"
+      - ".github/workflows/validate-calendar.yml"
 
 jobs:
   validate:
@@ -41,19 +31,21 @@ jobs:
           node --input-type=module -e '
             import fs from "node:fs";
             import { CoreMod } from "./web/engine.js";
+            import { normalizeIncomingState } from "./web/repo_client.js";
 
             const candidates = [
+              "./data/state.json",
               "./data/calendar-state.json",
               "./web/data/calendar-state.json",
             ];
             const jsonPath = candidates.find((p) => fs.existsSync(p));
             if (!jsonPath) {
-              console.error("calendar-state.json not found in:", candidates.join(", "));
+              console.error("state JSON not found in:", candidates.join(", "));
               process.exit(1);
             }
 
-            const raw = fs.readFileSync(jsonPath, "utf8");
-            const state = JSON.parse(raw);
+            const raw = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+            const state = normalizeIncomingState(raw);
             const res = CoreMod.validateState(state);
             if (!res.ok) {
               console.error("validateState failed:", res.errors);
