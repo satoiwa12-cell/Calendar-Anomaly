@@ -38,29 +38,57 @@ jobs:
           python-version: "3.12"
 
       - name: Build site bundle
+        env:
+          GITHUB_SHA_SHORT: ${{ github.sha }}
         run: |
           set -euo pipefail
+          rm -rf site
           mkdir -p site
           cp -r web/* site/
           python3 - <<'PY'
           import json
+          import os
+          from datetime import datetime, timezone
           from pathlib import Path
 
           src_path = Path("data/calendar-state.json")
-          state = json.loads(src_path.read_text(encoding="utf-8"))
+          raw = json.loads(src_path.read_text(encoding="utf-8"))
 
+          state_obj = raw["state"] if isinstance(raw, dict) and isinstance(raw.get("state"), dict) else raw
+          if not isinstance(state_obj, dict):
+              raise ValueError("data/calendar-state.json must be a JSON object")
+
+          layers = state_obj.get("layers") if isinstance(state_obj.get("layers"), dict) else state_obj
+
+          def ensure_list(val):
+              return val if isinstance(val, list) else []
+
+          sha = os.environ.get("GITHUB_SHA_SHORT", "")
+          rev = sha[:12] if sha else "bundle"
+          now_iso = datetime.now(timezone.utc).isoformat()
+
+          meta = dict(state_obj.get("meta")) if isinstance(state_obj.get("meta"), dict) else {}
+          meta.setdefault("active_year", 2027)
+          meta["repo_revision"] = rev
+          meta["updated_at"] = meta.get("updated_at") or now_iso
+
+          glossary = []
           glossary_path = Path("data/glossary.json")
-          glossary = json.loads(glossary_path.read_text(encoding="utf-8")) if glossary_path.exists() else []
+          if glossary_path.exists():
+              g_raw = json.loads(glossary_path.read_text(encoding="utf-8"))
+              if isinstance(g_raw, list):
+                  glossary = g_raw
 
           bundle = {
-              "schema_version": state.get("schema_version", "2.1.0"),
-              "mode": state.get("mode", "alert_only"),
-              "meta": state.get("meta", {}),
-              "disabled_ids": state.get("disabled_ids", []),
-              "glossary_overrides": state.get("glossary_overrides", []),
-              "l1_base": state.get("l1_base", []),
-              "l2_calendar": state.get("l2_calendar", []),
-              "l3_overlays": state.get("l3_overlays", []),
+              "schema_version": state_obj.get("schema_version") or "2.1.0",
+              "mode": "alert_only",
+              "source_commit": rev,
+              "meta": meta,
+              "disabled_ids": ensure_list(state_obj.get("disabled_ids")),
+              "glossary_overrides": ensure_list(state_obj.get("glossary_overrides")),
+              "l1_base": ensure_list(layers.get("l1_base")),
+              "l2_calendar": ensure_list(layers.get("l2_calendar")),
+              "l3_overlays": ensure_list(layers.get("l3_overlays")),
               "glossary": glossary,
           }
 
