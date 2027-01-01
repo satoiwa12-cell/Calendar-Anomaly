@@ -6,25 +6,32 @@
   <title>Alert-Only マーケットカレンダー（GitHub正）</title>
 </head>
 <body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;">
-  <div id="app"></div>
+  <div id="boot-bar" style="position:fixed;top:6px;left:6px;right:6px;z-index:99999;background:#111827;color:#93c5fd;border:1px solid #3b82f6;border-radius:6px;padding:6px 8px;font-size:11px;white-space:pre-wrap;">BOOT: START</div>
+  <div id="app" style="padding-top:36px;"></div>
   <script type="module">
     const appEl = document.getElementById("app");
-    const showErr = (label, e) => {
-      if (!appEl) return;
-      const msg = e && (e.stack || e.message) ? (e.stack || e.message) : String(e);
-      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${label}\n\n${msg}</pre>`;
+    const barEl = document.getElementById("boot-bar");
+    const setBar = (msg) => {
+      if (barEl) barEl.textContent = msg;
     };
 
-    window.addEventListener("error", (ev) => showErr("Window Error", ev.error || ev.message));
-    window.addEventListener("unhandledrejection", (ev) => showErr("Unhandled Rejection", ev.reason));
+    const showErr = (label, e) => {
+      const msg = e && (e.stack || e.message) ? (e.stack || e.message) : String(e);
+      setBar(`ERR [${label}]: ${msg}`);
+    };
+
+    window.addEventListener("error", (ev) => showErr("Window", ev.error || ev.message));
+    window.addEventListener("unhandledrejection", (ev) => showErr("Promise", ev.reason));
 
     try {
+      setBar("BOOT: 1/4 import");
       const { CoreMod } = await import("./engine.js");
       const GlossaryMod = await import("./glossary.js");
       const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
 
+      setBar("BOOT: 2/4 loadInitial");
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
       const repo = createRepoClient({
         repoUrl,
@@ -33,7 +40,7 @@
       });
       const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
       if (!loaded || !loaded.ok || !loaded.state) {
-        showErr("Bundle Load Error", loaded && loaded.error ? loaded.error : "load failed");
+        showErr("Bundle", loaded && loaded.error ? loaded.error : "load failed");
         return;
       }
 
@@ -66,6 +73,7 @@
         },
       };
 
+      setBar("BOOT: 3/4 createCalendarUI");
       const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
       uiRef = createCalendarUI(appEl, {
         buildMonthView: CoreMod.buildMonthView,
@@ -82,8 +90,9 @@
         uiRef.setStatus("warn", loaded.warning);
         if (typeof uiRef.render === "function") uiRef.render();
       }
+      setBar("BOOT: OK");
     } catch (e) {
-      showErr("UI_ERR", e);
+      showErr("CATCH", e);
     }
   </script>
 </body>
