@@ -3,50 +3,44 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Alert-Only マーケットカレンダー（GitHub正）</title>
+  <title>Alert-Only マーケットカレンダー（復旧確認）</title>
 </head>
 <body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;">
   <div id="app"></div>
   <script type="module">
     const appEl = document.getElementById("app");
+    const log = [];
+    const push = (m) => {
+      log.push(m);
+      appEl.innerHTML = `<pre style="padding:14px;white-space:pre-wrap;font-size:12px;line-height:1.5;">${log.join("\n")}</pre>`;
+    };
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    function showErr(label, e) {
-      if (!appEl) return;
-      const msg = e && (e.stack || e.message) ? (e.stack || e.message) : String(e);
-      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${escapeHtml(label)}\n\n${escapeHtml(msg)}</pre>`;
-    }
-
-    window.addEventListener("error", (ev) => showErr("Window Error", ev.error || ev.message));
-    window.addEventListener("unhandledrejection", (ev) => showErr("Unhandled Rejection", ev.reason));
+    window.addEventListener("error", (e) => push(`ERR_WIN: ${e.message || e.filename}`));
+    window.addEventListener("unhandledrejection", (e) => push(`ERR_REJ: ${e.reason?.message || e.reason}`));
 
     try {
+      push("1. importing...");
       const { CoreMod } = await import("./engine.js");
       const GlossaryMod = await import("./glossary.js");
       const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
+      push("2. imports ok");
 
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
+      const res = await fetch(repoUrl, { cache: "no-store" });
+      push(`3. fetch ${res.status}`);
+      const bundle = await res.json();
+      push(`4. json ok (layers=${Object.keys(bundle?.layers || {}).join(",")})`);
+
       const repo = createRepoClient({
         repoUrl,
         validateState: CoreMod.validateState,
         deepClone: CoreMod.deepClone,
       });
-
       const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-      if (!loaded || !loaded.ok || !loaded.state) {
-        showErr("Bundle Load Error", loaded && loaded.error ? loaded.error : "load failed");
-        return;
-      }
+      push(`5. loadInitial ok=${loaded?.ok} err=${loaded?.error || ""}`);
+      if (!loaded?.ok || !loaded?.state) return;
 
       let uiRef = null;
       const storageAdapter = {
@@ -57,23 +51,18 @@
         rollbackToSnapshot: repo.rollbackToSnapshot,
         discardDraft: repo.discardDraft,
         reloadFromRepo: async () => {
-          const res = await repo.loadInitial({ acceptMatchingDraft: false });
-          return res.ok
-            ? { ok: true, state: res.state, warning: res.warning || null }
-            : { ok: false, error: (res && res.error) || "reload failed" };
+          const r = await repo.loadInitial({ acceptMatchingDraft: false });
+          return r.ok ? { ok: true, state: r.state, warning: r.warning || null } : { ok: false, error: r.error || "reload failed" };
         },
         exportStateJson: (stateOrOpts) => {
-          const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
-          const candidate = current || (stateOrOpts && stateOrOpts.state ? stateOrOpts.state : stateOrOpts);
-          return repo.exportStateJson(candidate);
+          const cur = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
+          return repo.exportStateJson(cur || (stateOrOpts?.state ?? stateOrOpts));
         },
         importStateJson: (rawText) => {
           const parsed = JSON.parse(rawText);
           const candidate = normalizeIncomingState(parsed);
           const v = CoreMod.validateState(candidate);
-          return v.ok
-            ? { ok: true, state: candidate, imported_snapshots: 0 }
-            : { ok: false, error: (v.errors || []).join(", ") };
+          return v.ok ? { ok: true, state: candidate, imported_snapshots: 0 } : { ok: false, error: (v.errors || []).join(", ") };
         },
       };
 
@@ -88,13 +77,9 @@
         initialState: loaded.state,
         glossary: glossaryConfig,
       });
-
-      if (loaded.warning && uiRef && typeof uiRef.setStatus === "function") {
-        uiRef.setStatus("warn", loaded.warning);
-        if (typeof uiRef.render === "function") uiRef.render();
-      }
+      push("6. ui mounted");
     } catch (e) {
-      showErr("UI_ERR", e);
+      push(`CATCH: ${e?.stack || e?.message || e}`);
     }
   </script>
 </body>
