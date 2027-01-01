@@ -70,6 +70,10 @@ jobs:
           python -m anomaly_cal.ingest \
             --state data/state.json \
             --central-banks data/central_banks_2027.json \
+            --static-masters \
+              data/jp_macro_2027.json \
+              data/jp_market_2027.json \
+              data/us_macro_2027.json \
             --out-patch out/event_patch.json \
             --report out/ingest_report.json \
             --jquants-plan "$JQUANTS_PLAN" \
