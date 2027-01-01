@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "data/**"
+      - "src/anomaly_cal/**"
+      - "web/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,7 +17,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: "pages"
   cancel-in-progress: true
 
 jobs:
@@ -22,81 +27,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Guard required web modules and SSOT
+      - name: Guard required web files and SSOT
         run: |
           set -euo pipefail
           test -s web/index.html
           test -s web/engine.js
           test -s web/glossary.js
           test -s web/repo_client.js
+          test -s web/patch_io.js
           test -s web/ui.js
-          test -s data/calendar-state.json
+          test -s data/state.json
+          test -s data/glossary.json
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Build site bundle
-        env:
-          GITHUB_SHA_SHORT: ${{ github.sha }}
+      - name: Build read-only Pages artifact
         run: |
           set -euo pipefail
-          rm -rf site
-          mkdir -p site
-          cp -r web/* site/
-          python3 - <<'PY'
-          import json
-          import os
-          from datetime import datetime, timezone
-          from pathlib import Path
+          PYTHONPATH=src python - <<'EOF'
+          import json, pathlib, shutil
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from anomaly_cal.engine import build_bundle
 
-          src_path = Path("data/calendar-state.json")
-          raw = json.loads(src_path.read_text(encoding="utf-8"))
+          state = json.loads(pathlib.Path("data/state.json").read_text(encoding="utf-8"))
+          glossary = json.loads(pathlib.Path("data/glossary.json").read_text(encoding="utf-8"))
+          as_of = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
+          commit = pathlib.Path(".git/HEAD").read_text(encoding="utf-8").strip() if pathlib.Path(".git/HEAD").exists() else "HEAD"
 
-          state_obj = raw["state"] if isinstance(raw, dict) and isinstance(raw.get("state"), dict) else raw
-          if not isinstance(state_obj, dict):
-              raise ValueError("data/calendar-state.json must be a JSON object")
+          bundle = build_bundle(state, glossary, as_of_date=as_of, source_commit=commit)
 
-          layers = state_obj.get("layers") if isinstance(state_obj.get("layers"), dict) else state_obj
-
-          def ensure_list(val):
-              return val if isinstance(val, list) else []
-
-          sha = os.environ.get("GITHUB_SHA_SHORT", "")
-          rev = sha[:12] if sha else "bundle"
-          now_iso = datetime.now(timezone.utc).isoformat()
-
-          meta = dict(state_obj.get("meta")) if isinstance(state_obj.get("meta"), dict) else {}
-          meta.setdefault("active_year", 2027)
-          meta["repo_revision"] = rev
-          meta["updated_at"] = meta.get("updated_at") or now_iso
-
-          glossary = []
-          glossary_path = Path("data/glossary.json")
-          if glossary_path.exists():
-              g_raw = json.loads(glossary_path.read_text(encoding="utf-8"))
-              if isinstance(g_raw, list):
-                  glossary = g_raw
-
-          bundle = {
-              "schema_version": state_obj.get("schema_version") or "2.1.0",
-              "mode": "alert_only",
-              "source_commit": rev,
-              "meta": meta,
-              "disabled_ids": ensure_list(state_obj.get("disabled_ids")),
-              "glossary_overrides": ensure_list(state_obj.get("glossary_overrides")),
-              "l1_base": ensure_list(layers.get("l1_base")),
-              "l2_calendar": ensure_list(layers.get("l2_calendar")),
-              "l3_overlays": ensure_list(layers.get("l3_overlays")),
-              "glossary": glossary,
-          }
-
-          Path("site/state.bundle.json").write_text(
-              json.dumps(bundle, ensure_ascii=False, indent=2),
+          out = pathlib.Path("site")
+          if out.exists():
+              shutil.rmtree(out)
+          shutil.copytree("web", out)
+          (out / "state.bundle.json").write_text(
+              json.dumps(bundle, indent=2, ensure_ascii=False) + "\n",
               encoding="utf-8",
           )
-          PY
+          EOF
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
