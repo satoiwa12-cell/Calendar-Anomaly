@@ -3,36 +3,103 @@
   "mode": "alert_only",
   "disabled_ids": [],
   "layers": {
-    "l1_base": [],
+    "l1_base": [
+      {
+        "id": "STATIC-L1-01-NISA",
+        "month": 1,
+        "week_zone": "W1_OPEN_NFP",
+        "polarity": "PLUS",
+        "level": "WARN",
+        "tags": ["NISA", "L1"],
+        "source": "static_master",
+        "note": "年初需給・資金流入の警戒帯（静的マスタ）",
+        "source_layer": "l1_base"
+      },
+      {
+        "id": "STATIC-L1-03-DIVEX",
+        "month": 3,
+        "week_zone": "W4_CLOSE_DIV",
+        "polarity": "BOTH",
+        "level": "WARN",
+        "tags": ["権利落ち", "期末需給"],
+        "source": "static_master",
+        "note": "3月期末の配当権利落ち・需給変化（静的マスタ）",
+        "source_layer": "l1_base"
+      },
+      {
+        "id": "STATIC-L1-09-DIVEX",
+        "month": 9,
+        "week_zone": "W4_CLOSE_DIV",
+        "polarity": "BOTH",
+        "level": "WARN",
+        "tags": ["権利落ち", "中間需給"],
+        "source": "static_master",
+        "note": "9月中間の配当権利落ち・需給変化（静的マスタ）",
+        "source_layer": "l1_base"
+      }
+    ],
     "l2_calendar": [
       {
-        "id": "cb_fomc_2027_01",
-        "date": "2027-01-28",
-        "title": "FOMC (Day 1-2 / Statement)",
-        "level": "high",
-        "polarity": "macro",
-        "tags": [
-          "fomc",
-          "fed",
-          "rates"
-        ],
-        "source": "central_banks_master",
-        "note": "Static master entry; verify exact JST statement time before merge.",
+        "id": "STATIC-2027-01-BOJ",
+        "date": "2027-01-22",
+        "month": 1,
+        "week_zone": "W3_CENTRAL",
+        "polarity": "BOTH",
+        "level": "ALERT",
+        "tags": ["BOJ", "日銀", "rates"],
+        "window": [-1, 1],
+        "source": "static_master",
+        "note": "日銀金融政策決定会合（静的マスタ・要JST確定）",
         "source_layer": "l2_calendar"
       },
       {
-        "id": "cb_boj_2027_01",
-        "date": "2027-01-22",
-        "title": "BOJ Monetary Policy Meeting",
-        "level": "high",
-        "polarity": "macro",
-        "tags": [
-          "boj",
-          "rates",
-          "jp"
-        ],
-        "source": "central_banks_master",
-        "note": "Static master entry; verify exact JST announcement before merge.",
+        "id": "STATIC-2027-01-FOMC",
+        "date": "2027-01-28",
+        "month": 1,
+        "week_zone": "W4_CLOSE_DIV",
+        "polarity": "BOTH",
+        "level": "ALERT",
+        "tags": ["FOMC", "FRB", "rates"],
+        "window": [-1, 1],
+        "source": "static_master",
+        "note": "FOMC声明・会見（静的マスタ・要JST確定）",
+        "source_layer": "l2_calendar"
+      },
+      {
+        "id": "STATIC-2027-02-NFP",
+        "date": "2027-02-05",
+        "month": 2,
+        "week_zone": "W1_OPEN_NFP",
+        "polarity": "BOTH",
+        "level": "ALERT",
+        "tags": ["NFP", "雇用統計"],
+        "source": "static_master",
+        "note": "米雇用統計（FRED自動取得前の静的補完）",
+        "source_layer": "l2_calendar"
+      },
+      {
+        "id": "STATIC-2027-02-CPI",
+        "date": "2027-02-10",
+        "month": 2,
+        "week_zone": "W2_SQ_CPI",
+        "polarity": "BOTH",
+        "level": "ALERT",
+        "tags": ["CPI", "消費者物価指数"],
+        "source": "static_master",
+        "note": "米CPI（FRED自動取得前の静的補完）",
+        "source_layer": "l2_calendar"
+      },
+      {
+        "id": "STATIC-2027-03-MSQ",
+        "date": "2027-03-12",
+        "month": 3,
+        "week_zone": "W2_SQ_CPI",
+        "polarity": "BOTH",
+        "level": "ALERT",
+        "tags": ["メジャーSQ", "SQ"],
+        "window": [-1, 1],
+        "source": "static_master",
+        "note": "3月メジャーSQ（J-Quants/先物暦反映前の静的補完）",
         "source_layer": "l2_calendar"
       }
     ],
