@@ -104,12 +104,12 @@ jobs:
           import sys
 
           sys.path.insert(0, "src")
-          from anomaly_cal.engine import apply_patch  # 既存エンジン関数名に合わせて調整してください
+          from anomaly_cal.engine import apply_patch
 
           state_path = pathlib.Path("data/state.json")
           patch_path = pathlib.Path("out/event_patch.json")
           state = json.loads(state_path.read_text(encoding="utf-8"))
-          patch = json.loads(patch_path.read_text(encoding="utf-8"))
+          patch = json.loads(patch_path.read_text(encoding="utf-8")) if patch_path.exists() else {}
           ops = patch.get("ops", [])
 
           if not ops:
