@@ -69,6 +69,8 @@ jobs:
               encoding="utf-8",
           )
           EOF
+          ls -la site
+          head -n 5 site/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
