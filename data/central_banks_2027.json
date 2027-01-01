@@ -1,34 +1,165 @@
 {
   "year": 2027,
-  "timezone": "Asia/Tokyo",
   "events": [
     {
-      "id": "cb_fomc_2027_01",
-      "title": "FOMC (Day 1-2 / Statement)",
-      "date": "2027-01-28",
-      "layer": "l2_calendar",
+      "id": "ev_cb_2027-01-22_boj_mpm",
+      "date": "2027-01-22",
+      "title": "BOJ 金融政策決定会合（展望レポートあり）",
       "level": "high",
       "polarity": "macro",
-      "tags": [
-        "fomc",
-        "fed",
-        "rates"
-      ],
-      "note": "Static master entry; verify exact JST statement time before merge."
+      "tags": ["central_bank", "boj", "jp", "outlook"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-01-21〜22 / 基本的見解: 終了後直ちに公表"
     },
     {
-      "id": "cb_boj_2027_01",
-      "title": "BOJ Monetary Policy Meeting",
-      "date": "2027-01-22",
-      "layer": "l2_calendar",
+      "id": "ev_cb_2027-03-18_boj_mpm",
+      "date": "2027-03-18",
+      "title": "BOJ 金融政策決定会合",
       "level": "high",
       "polarity": "macro",
-      "tags": [
-        "boj",
-        "rates",
-        "jp"
-      ],
-      "note": "Static master entry; verify exact JST announcement before merge."
+      "tags": ["central_bank", "boj", "jp"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-03-17〜18"
+    },
+    {
+      "id": "ev_cb_2027-04-28_boj_mpm",
+      "date": "2027-04-28",
+      "title": "BOJ 金融政策決定会合（展望レポートあり）",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "boj", "jp", "outlook"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-04-27〜28 / 基本的見解: 終了後直ちに公表"
+    },
+    {
+      "id": "ev_cb_2027-06-11_boj_mpm",
+      "date": "2027-06-11",
+      "title": "BOJ 金融政策決定会合",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "boj", "jp"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-06-10〜11"
+    },
+    {
+      "id": "ev_cb_2027-07-22_boj_mpm",
+      "date": "2027-07-22",
+      "title": "BOJ 金融政策決定会合（展望レポートあり）",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "boj", "jp", "outlook"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-07-21〜22 / 基本的見解: 終了後直ちに公表"
+    },
+    {
+      "id": "ev_cb_2027-09-22_boj_mpm",
+      "date": "2027-09-22",
+      "title": "BOJ 金融政策決定会合",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "boj", "jp"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-09-21〜22"
+    },
+    {
+      "id": "ev_cb_2027-10-29_boj_mpm",
+      "date": "2027-10-29",
+      "title": "BOJ 金融政策決定会合（展望レポートあり）",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "boj", "jp", "outlook"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-10-28〜29 / 基本的見解: 終了後直ちに公表"
+    },
+    {
+      "id": "ev_cb_2027-12-17_boj_mpm",
+      "date": "2027-12-17",
+      "title": "BOJ 金融政策決定会合",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "boj", "jp"],
+      "source": "boj_official_2027",
+      "note": "会合日: 2027-12-16〜17"
+    },
+    {
+      "id": "ev_cb_2027-01-28_fomc",
+      "date": "2027-01-28",
+      "title": "FOMC 政策金利発表 (04:00 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 1/26〜27 / 冬時間のため声明はJST 1/28 04:00"
+    },
+    {
+      "id": "ev_cb_2027-03-18_fomc",
+      "date": "2027-03-18",
+      "title": "FOMC 政策金利発表 (03:00 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 3/16〜17 / 夏時間のため声明はJST 3/18 03:00"
+    },
+    {
+      "id": "ev_cb_2027-04-29_fomc",
+      "date": "2027-04-29",
+      "title": "FOMC 政策金利発表 (03:00 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 4/27〜28 / 夏時間のため声明はJST 4/29 03:00"
+    },
+    {
+      "id": "ev_cb_2027-06-10_fomc",
+      "date": "2027-06-10",
+      "title": "FOMC 政策金利発表 (03:00 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 6/8〜9 / 夏時間のため声明はJST 6/10 03:00"
+    },
+    {
+      "id": "ev_cb_2027-07-29_fomc",
+      "date": "2027-07-29",
+      "title": "FOMC 政策金利発表 (03:00 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 7/27〜28 / 夏時間のため声明はJST 7/29 03:00"
+    },
+    {
+      "id": "ev_cb_2027-09-16_fomc",
+      "date": "2027-09-16",
+      "title": "FOMC 政策金利発表 (03:00 JST)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 9/14〜15 / 夏時間のため声明はJST 9/16 03:00"
+    },
+    {
+      "id": "ev_cb_2027-10-27_fomc_strategy",
+      "date": "2027-10-27",
+      "title": "FOMC 戦略議論会合（政策決定なし）",
+      "level": "medium",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us", "strategy"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 10/26〜27 / 2026-11-12改定で政策金利の採決・発表なし"
+    },
+    {
+      "id": "ev_cb_2027-11-18_fomc",
+      "date": "2027-11-18",
+      "title": "FOMC 政策金利発表 (04:00 JST / 年内最終)",
+      "level": "high",
+      "polarity": "macro",
+      "tags": ["central_bank", "fomc", "us"],
+      "source": "frb_official_2027",
+      "note": "米会合日: 11/16〜17 / 冬時間のため声明はJST 11/18 04:00（12月会合なし）"
     }
   ]
 }
