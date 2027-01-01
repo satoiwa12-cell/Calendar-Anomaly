@@ -1,1 +1,24 @@
-
+name: Validate Calendar Data
+on:
+  pull_request:
+    paths: ["data/calendar-state.json", "core.js", "glossary.js"]
+  push:
+    branches: [main]
+    paths: ["data/calendar-state.json", "core.js", "glossary.js"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { validateState } from "./core.js";
+            const state = JSON.parse(fs.readFileSync("./data/calendar-state.json", "utf8"));
+            const res = validateState(state);
+            if (!res.ok) { console.error(res.errors); process.exit(1); }
+            console.log("OK:", state.meta?.repo_revision, "L2:", state.l2_calendar.length);
+          '
