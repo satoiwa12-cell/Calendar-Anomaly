@@ -8,71 +8,127 @@
 <body>
   <div id="app"></div>
   <script type="module">
-    import { buildMonthView, validatePatch, applyPatch, validateState } from "./core.js";
-    import * as GlossaryMod from "./glossary.js";
-    import { createRepoClient } from "./repo_client.js";
-    import { extractAndParsePatch, buildDiffPreview } from "./patch_io.js";
-    import { createCalendarUI } from "./UI.js";
-
     const appEl = document.getElementById("app");
-    const repo = createRepoClient({
-      repoUrl: "./data/calendar-state.json",
-      validateState,
-    });
 
-    const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-    if (!loaded.ok || !loaded.state) {
-      appEl.innerHTML = `<pre style="color:#fca5a5;background:#1f1118;padding:16px;border-radius:10px;">Repoデータの読み込みに失敗しました: ${loaded.error}</pre>`;
-      throw new Error(loaded.error);
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
     }
 
-    let uiRef = null;
+    function showFatal(title, detail) {
+      if (!appEl) return;
+      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;">${escapeHtml(title)}\n\n${escapeHtml(detail)}</pre>`;
+    }
 
-    const storageAdapter = {
-      maxSnapshots: repo.maxSnapshots,
-      getSourceInfo: repo.getSourceInfo,
-      listSnapshots: repo.listSnapshots,
-      commitStateWithSnapshot: repo.commitStateWithSnapshot,
-      rollbackToSnapshot: repo.rollbackToSnapshot,
-      discardDraft: repo.discardDraft,
-      async reloadFromRepo() {
-        const res = await repo.loadInitial({ acceptMatchingDraft: false });
-        if (!res.ok || !res.state) {
-          return { ok: false, error: res.error || "Repo reload failed" };
-        }
-        return { ok: true, state: res.state, warning: res.warning || null };
-      },
-      exportStateJson(opts) {
-        const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
-        return repo.exportStateJson(current || opts);
-      },
-      importStateJson(rawText) {
-        try {
-          const parsed = JSON.parse(rawText);
-          const candidate = parsed?.state && typeof parsed.state === "object" ? parsed.state : parsed;
-          const v = validateState(candidate);
-          if (!v.ok) return { ok: false, error: v.errors.join(", ") };
-          return { ok: true, state: candidate, imported_snapshots: 0 };
-        } catch (e) {
-          return { ok: false, error: e?.message || String(e) };
-        }
-      },
-    };
-
-    uiRef = createCalendarUI(appEl, {
-      buildMonthView,
-      validatePatch,
-      applyPatch,
-      extractAndParsePatch,
-      buildDiffPreview,
-      storage: storageAdapter,
-      initialState: loaded.state,
-      glossary: GlossaryMod,
+    window.addEventListener("error", (e) => {
+      showFatal("Window Error", e.message || String(e.error || e));
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      showFatal("Unhandled Rejection", e.reason?.message || String(e.reason || e));
     });
 
-    if (loaded.warning && typeof uiRef.setStatus === "function") {
-      uiRef.setStatus("warn", loaded.warning);
-      uiRef.render();
+    try {
+      const { CoreMod } = await import("./engine.js");
+      const GlossaryMod = await import("./glossary.js");
+      const { createRepoClient } = await import("./repo_client.js");
+      const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
+      const { createCalendarUI } = await import("./ui.js");
+
+      if (!CoreMod || typeof CoreMod.validateState !== "function") {
+        throw new Error("engine.js の CoreMod.validateState が見つかりません。");
+      }
+      if (typeof createCalendarUI !== "function") {
+        throw new Error("ui.js の createCalendarUI が見つかりません。");
+      }
+
+      const candidateUrls = [
+        new URL("./data/calendar-state.json", import.meta.url).href,
+        new URL("../data/calendar-state.json", import.meta.url).href,
+      ];
+
+      let repo = null;
+      let loaded = null;
+      const errors = [];
+
+      for (const repoUrl of candidateUrls) {
+        const client = createRepoClient({
+          repoUrl,
+          validateState: CoreMod.validateState,
+          deepClone: CoreMod.deepClone,
+        });
+        const res = await client.loadInitial({ acceptMatchingDraft: true });
+        if (res && res.ok && res.state) {
+          repo = client;
+          loaded = res;
+          break;
+        }
+        errors.push(`${repoUrl} -> ${res?.error || "load failed"}`);
+      }
+
+      if (!repo || !loaded || !loaded.state) {
+        showFatal(
+          "Repoデータの読み込みに失敗しました",
+          `試行したURL:\n${errors.join("\n")}\n\n確認ポイント: data/calendar-state.json が GitHub Pages の公開ルートに配置されているか確認してください。`
+        );
+        return;
+      }
+
+      let uiRef = null;
+
+      const storageAdapter = {
+        maxSnapshots: repo.maxSnapshots,
+        getSourceInfo: repo.getSourceInfo,
+        listSnapshots: repo.listSnapshots,
+        commitStateWithSnapshot: repo.commitStateWithSnapshot,
+        rollbackToSnapshot: repo.rollbackToSnapshot,
+        discardDraft: repo.discardDraft,
+        async reloadFromRepo() {
+          const res = await repo.loadInitial({ acceptMatchingDraft: false });
+          if (!res.ok || !res.state) {
+            return { ok: false, error: res?.error || "Repo reload failed" };
+          }
+          return { ok: true, state: res.state, warning: res.warning || null };
+        },
+        exportStateJson(opts) {
+          const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
+          return repo.exportStateJson(current || opts);
+        },
+        importStateJson(rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            const candidate = parsed?.state && typeof parsed.state === "object" ? parsed.state : parsed;
+            const v = CoreMod.validateState(candidate);
+            if (!v.ok) return { ok: false, error: (v.errors || []).join(", ") };
+            return { ok: true, state: candidate, imported_snapshots: 0 };
+          } catch (e) {
+            return { ok: false, error: e?.message || String(e) };
+          }
+        },
+      };
+
+      const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
+
+      uiRef = createCalendarUI(appEl, {
+        buildMonthView: CoreMod.buildMonthView,
+        validatePatch: CoreMod.validatePatch,
+        applyPatch: CoreMod.applyPatch,
+        extractAndParsePatch,
+        buildDiffPreview,
+        storage: storageAdapter,
+        initialState: loaded.state,
+        glossary: glossaryConfig,
+      });
+
+      if (loaded.warning && uiRef && typeof uiRef.setStatus === "function") {
+        uiRef.setStatus("warn", loaded.warning);
+        if (typeof uiRef.render === "function") uiRef.render();
+      }
+    } catch (err) {
+      showFatal("起動エラー", err?.stack || err?.message || String(err));
     }
   </script>
 </body>
