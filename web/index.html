@@ -3,30 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Alert-Only マーケットカレンダー（GitHub正）</title>
+  <title>Alert-Only マーケットカレンダー（UI切り分け）</title>
 </head>
 <body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;">
   <div id="app"></div>
+  <pre id="diag" style="margin:12px;padding:12px;border:1px solid #38bdf8;border-radius:8px;white-space:pre-wrap;font-size:12px;line-height:1.5;">DIAG_START</pre>
   <script type="module">
     const appEl = document.getElementById("app");
+    const diagEl = document.getElementById("diag");
+    const log = (m) => {
+      if (diagEl) diagEl.textContent += "\n" + m;
+    };
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    function showErr(label, e) {
-      if (!appEl) return;
-      const msg = e && (e.stack || e.message) ? (e.stack || e.message) : String(e);
-      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${escapeHtml(label)}\n\n${escapeHtml(msg)}</pre>`;
-    }
-
-    window.addEventListener("error", (ev) => showErr("Window Error", ev.error || ev.message));
-    window.addEventListener("unhandledrejection", (ev) => showErr("Unhandled Rejection", ev.reason));
+    window.addEventListener("error", (e) => log("WIN_ERR: " + (e.error?.stack || e.message || e.filename)));
+    window.addEventListener("unhandledrejection", (e) => log("REJ_ERR: " + (e.reason?.stack || e.reason?.message || e.reason)));
 
     try {
       const { CoreMod } = await import("./engine.js");
@@ -34,6 +24,7 @@
       const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
+      log("1. imports ok");
 
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
       const repo = createRepoClient({
@@ -43,10 +34,8 @@
       });
 
       const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-      if (!loaded || !loaded.ok || !loaded.state) {
-        showErr("Bundle Load Error", loaded && loaded.error ? loaded.error : "load failed");
-        return;
-      }
+      log(`2. loadInitial ok=${loaded?.ok} err=${loaded?.error || ""}`);
+      if (!loaded?.ok || !loaded?.state) return;
 
       let uiRef = null;
       const storageAdapter = {
@@ -78,6 +67,7 @@
       };
 
       const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
+      log("3. calling createCalendarUI...");
       uiRef = createCalendarUI(appEl, {
         buildMonthView: CoreMod.buildMonthView,
         validatePatch: CoreMod.validatePatch,
@@ -88,13 +78,15 @@
         initialState: loaded.state,
         glossary: glossaryConfig,
       });
+      log("4. createCalendarUI returned");
 
       if (loaded.warning && uiRef && typeof uiRef.setStatus === "function") {
         uiRef.setStatus("warn", loaded.warning);
         if (typeof uiRef.render === "function") uiRef.render();
       }
+      if (diagEl) diagEl.remove();
     } catch (e) {
-      showErr("UI_ERR", e);
+      log("CATCH: " + (e?.stack || e?.message || e));
     }
   </script>
 </body>
