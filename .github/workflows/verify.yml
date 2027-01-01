@@ -6,6 +6,16 @@ on:
       - "data/**"
       - "src/anomaly_cal/**"
       - "tests/**"
+      - "web/**"
+      - ".github/workflows/verify.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "data/**"
+      - "src/anomaly_cal/**"
+      - "tests/**"
+      - "web/**"
       - ".github/workflows/verify.yml"
   workflow_dispatch:
 
@@ -30,7 +40,15 @@ jobs:
           import pathlib, re, sys
           bad = []
           marker = re.compile(r"\[span_\d+\]")
-          for pattern in ("data/**/*.json", "src/**/*.py", "tests/**/*.py", ".github/workflows/*.yml"):
+          patterns = (
+              "data/**/*.json",
+              "src/**/*.py",
+              "tests/**/*.py",
+              "web/**/*.js",
+              "web/**/*.html",
+              ".github/workflows/*.yml",
+          )
+          for pattern in patterns:
               for p in pathlib.Path(".").glob(pattern):
                   text = p.read_text(encoding="utf-8")
                   if "\u3000" in text or marker.search(text):
