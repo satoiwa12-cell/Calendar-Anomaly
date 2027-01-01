@@ -3,15 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>STEP3</title>
+  <title>Alert-Only マーケットカレンダー（GitHub正）</title>
 </head>
-<body style="background:#0b101b;color:#f1f5f9;font-family:monospace;padding:16px;">
-  <pre id="log">STEP3_HTML_OK</pre>
+<body style="margin:0;background:#0b101b;color:#f1f5f9;">
   <div id="app"></div>
   <script type="module">
-    const logEl = document.getElementById("log");
     const appEl = document.getElementById("app");
-    const say = (m) => { logEl.textContent += "\n" + m; };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function showFatal(title, detail) {
+      if (!appEl) return;
+      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${escapeHtml(title)}\n\n${escapeHtml(detail)}</pre>`;
+    }
+
+    window.addEventListener("error", (e) => {
+      showFatal("Window Error", e.message || String(e.error || e));
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      showFatal("Unhandled Rejection", e.reason?.message || String(e.reason || e));
+    });
 
     try {
       const { CoreMod } = await import("./engine.js");
@@ -20,14 +38,30 @@
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
 
+      if (!CoreMod || typeof CoreMod.validateState !== "function") {
+        throw new Error("engine.js の CoreMod.validateState が見つかりません。");
+      }
+      if (typeof createCalendarUI !== "function") {
+        throw new Error("ui.js の createCalendarUI が見つかりません。");
+      }
+
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
       const repo = createRepoClient({
         repoUrl,
         validateState: CoreMod.validateState,
         deepClone: CoreMod.deepClone,
       });
+
       const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-      say("LOADED_OK");
+      if (!loaded || !loaded.ok || !loaded.state) {
+        showFatal(
+          "配信バンドルの読み込みに失敗しました",
+          `URL: ${repoUrl}\n理由: ${loaded?.error || "load failed"}\n\n確認ポイント: deploy.yml のビルドで site/state.bundle.json が生成されているか確認してください。`
+        );
+        return;
+      }
+
+      let uiRef = null;
 
       const storageAdapter = {
         maxSnapshots: repo.maxSnapshots,
@@ -36,23 +70,37 @@
         commitStateWithSnapshot: repo.commitStateWithSnapshot,
         rollbackToSnapshot: repo.rollbackToSnapshot,
         discardDraft: repo.discardDraft,
-        reloadFromRepo: async () => {
+        async reloadFromRepo() {
           const res = await repo.loadInitial({ acceptMatchingDraft: false });
-          return res.ok ? { ok: true, state: res.state, warning: res.warning || null } : { ok: false, error: res?.error || "reload failed" };
+          if (!res.ok || !res.state) {
+            return { ok: false, error: res?.error || "Repo reload failed" };
+          }
+          return { ok: true, state: res.state, warning: res.warning || null };
         },
-        exportStateJson: (stateOrOpts) => repo.exportStateJson(stateOrOpts),
-        importStateJson: (rawText) => {
-          const parsed = JSON.parse(rawText);
-          const candidate = normalizeIncomingState(parsed);
-          const v = CoreMod.validateState(candidate);
-          return v.ok ? { ok: true, state: candidate, imported_snapshots: 0 } : { ok: false, error: (v.errors || []).join(", ") };
+        exportStateJson(stateOrOpts) {
+          const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
+          const candidate = current || (stateOrOpts && stateOrOpts.state ? stateOrOpts.state : stateOrOpts);
+          return repo.exportStateJson(candidate);
+        },
+        importStateJson(rawText) {
+          if (typeof rawText !== "string" || !rawText.trim()) {
+            return { ok: false, error: "JSONテキストが空です。" };
+          }
+          try {
+            const parsed = JSON.parse(rawText);
+            const candidate = normalizeIncomingState(parsed);
+            const v = CoreMod.validateState(candidate);
+            if (!v.ok) return { ok: false, error: (v.errors || []).join(", ") };
+            return { ok: true, state: candidate, imported_snapshots: 0 };
+          } catch (e) {
+            return { ok: false, error: e?.message || String(e) };
+          }
         },
       };
 
       const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
-      say("BEFORE_UI");
 
-      const uiRef = createCalendarUI(appEl, {
+      uiRef = createCalendarUI(appEl, {
         buildMonthView: CoreMod.buildMonthView,
         validatePatch: CoreMod.validatePatch,
         applyPatch: CoreMod.applyPatch,
@@ -63,9 +111,12 @@
         glossary: glossaryConfig,
       });
 
-      say("AFTER_UI: " + Boolean(uiRef));
-    } catch (e) {
-      say("UI_ERR: " + (e?.stack || e?.message || String(e)));
+      if (loaded.warning && uiRef && typeof uiRef.setStatus === "function") {
+        uiRef.setStatus("warn", loaded.warning);
+        if (typeof uiRef.render === "function") uiRef.render();
+      }
+    } catch (err) {
+      showFatal("起動エラー", err?.stack || err?.message || String(err));
     }
   </script>
 </body>
