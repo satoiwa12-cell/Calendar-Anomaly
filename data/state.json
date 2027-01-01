@@ -1,7 +1,13 @@
 {
   "schema_version": "2.1.0",
   "mode": "alert_only",
-  "disabled_ids": [],
+  "disabled_ids": [
+    "STATIC-2027-01-BOJ",
+    "STATIC-2027-01-FOMC",
+    "STATIC-2027-02-NFP",
+    "STATIC-2027-02-CPI",
+    "STATIC-2027-03-MSQ"
+  ],
   "layers": {
     "l1_base": [
       {
@@ -153,7 +159,11 @@
         "note": "BOJ 金融政策決定会合（展望レポートあり） / 会合日: 2027-01-21〜22 / 基本的見解: 終了後直ちに公表",
         "month": 1,
         "week_zone": "W4_CLOSE_DIV",
-        "source_layer": "l2_calendar"
+        "source_layer": "l2_calendar",
+        "window": [
+          -1,
+          1
+        ]
       },
       {
         "id": "ev_cb_2027-03-18_boj_mpm",
@@ -292,7 +302,11 @@
         "note": "FOMC 政策金利発表 (04:00 JST) / 米会合日: 1/26〜27 / 冬時間のため声明はJST 1/28 04:00",
         "month": 1,
         "week_zone": "W4_CLOSE_DIV",
-        "source_layer": "l2_calendar"
+        "source_layer": "l2_calendar",
+        "window": [
+          -1,
+          1
+        ]
       },
       {
         "id": "ev_cb_2027-03-18_fomc",
@@ -512,7 +526,11 @@
         "note": "JP メジャーSQ",
         "month": 3,
         "week_zone": "W2_SQ_CPI",
-        "source_layer": "l2_calendar"
+        "source_layer": "l2_calendar",
+        "window": [
+          -1,
+          1
+        ]
       },
       {
         "id": "ev_jp_2027-04-09_sq",
