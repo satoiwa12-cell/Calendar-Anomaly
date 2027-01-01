@@ -1,0 +1,2168 @@
+{
+  "generated_at_utc": "2027-01-01T08:02:45.205639+00:00",
+  "ops": [
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-01-22_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-01-22_boj_mpm",
+        "date": "2027-01-22",
+        "title": "BOJ 金融政策決定会合（展望レポートあり）",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp",
+          "outlook"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合（展望レポートあり） / 会合日: 2027-01-21〜22 / 基本的見解: 終了後直ちに公表",
+        "month": 1,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-03-18_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-03-18_boj_mpm",
+        "date": "2027-03-18",
+        "title": "BOJ 金融政策決定会合",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合 / 会合日: 2027-03-17〜18",
+        "month": 3,
+        "week_zone": "W3_CENTRAL"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-04-28_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-04-28_boj_mpm",
+        "date": "2027-04-28",
+        "title": "BOJ 金融政策決定会合（展望レポートあり）",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp",
+          "outlook"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合（展望レポートあり） / 会合日: 2027-04-27〜28 / 基本的見解: 終了後直ちに公表",
+        "month": 4,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-06-11_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-06-11_boj_mpm",
+        "date": "2027-06-11",
+        "title": "BOJ 金融政策決定会合",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合 / 会合日: 2027-06-10〜11",
+        "month": 6,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-07-22_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-07-22_boj_mpm",
+        "date": "2027-07-22",
+        "title": "BOJ 金融政策決定会合（展望レポートあり）",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp",
+          "outlook"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合（展望レポートあり） / 会合日: 2027-07-21〜22 / 基本的見解: 終了後直ちに公表",
+        "month": 7,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-09-22_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-09-22_boj_mpm",
+        "date": "2027-09-22",
+        "title": "BOJ 金融政策決定会合",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合 / 会合日: 2027-09-21〜22",
+        "month": 9,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-10-29_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-10-29_boj_mpm",
+        "date": "2027-10-29",
+        "title": "BOJ 金融政策決定会合（展望レポートあり）",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp",
+          "outlook"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合（展望レポートあり） / 会合日: 2027-10-28〜29 / 基本的見解: 終了後直ちに公表",
+        "month": 10,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-12-17_boj_mpm",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-12-17_boj_mpm",
+        "date": "2027-12-17",
+        "title": "BOJ 金融政策決定会合",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "boj",
+          "jp"
+        ],
+        "source": "boj_official_2027",
+        "note": "BOJ 金融政策決定会合 / 会合日: 2027-12-16〜17",
+        "month": 12,
+        "week_zone": "W3_CENTRAL"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-01-28_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-01-28_fomc",
+        "date": "2027-01-28",
+        "title": "FOMC 政策金利発表 (04:00 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (04:00 JST) / 米会合日: 1/26〜27 / 冬時間のため声明はJST 1/28 04:00",
+        "month": 1,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-03-18_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-03-18_fomc",
+        "date": "2027-03-18",
+        "title": "FOMC 政策金利発表 (03:00 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (03:00 JST) / 米会合日: 3/16〜17 / 夏時間のため声明はJST 3/18 03:00",
+        "month": 3,
+        "week_zone": "W3_CENTRAL"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-04-29_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-04-29_fomc",
+        "date": "2027-04-29",
+        "title": "FOMC 政策金利発表 (03:00 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (03:00 JST) / 米会合日: 4/27〜28 / 夏時間のため声明はJST 4/29 03:00",
+        "month": 4,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-06-10_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-06-10_fomc",
+        "date": "2027-06-10",
+        "title": "FOMC 政策金利発表 (03:00 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (03:00 JST) / 米会合日: 6/8〜9 / 夏時間のため声明はJST 6/10 03:00",
+        "month": 6,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-07-29_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-07-29_fomc",
+        "date": "2027-07-29",
+        "title": "FOMC 政策金利発表 (03:00 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (03:00 JST) / 米会合日: 7/27〜28 / 夏時間のため声明はJST 7/29 03:00",
+        "month": 7,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-09-16_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-09-16_fomc",
+        "date": "2027-09-16",
+        "title": "FOMC 政策金利発表 (03:00 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (03:00 JST) / 米会合日: 9/14〜15 / 夏時間のため声明はJST 9/16 03:00",
+        "month": 9,
+        "week_zone": "W3_CENTRAL"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-10-27_fomc_strategy",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-10-27_fomc_strategy",
+        "date": "2027-10-27",
+        "title": "FOMC 戦略議論会合（政策決定なし）",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us",
+          "strategy"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 戦略議論会合（政策決定なし） / 米会合日: 10/26〜27 / 2026-11-12改定で政策金利の採決・発表なし",
+        "month": 10,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_cb_2027-11-18_fomc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_cb_2027-11-18_fomc",
+        "date": "2027-11-18",
+        "title": "FOMC 政策金利発表 (04:00 JST / 年内最終)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "central_bank",
+          "fomc",
+          "us"
+        ],
+        "source": "frb_official_2027",
+        "note": "FOMC 政策金利発表 (04:00 JST / 年内最終) / 米会合日: 11/16〜17 / 冬時間のため声明はJST 11/18 04:00（12月会合なし）",
+        "month": 11,
+        "week_zone": "W3_CENTRAL"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-02-15_gdp_1qe",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-02-15_gdp_1qe",
+        "date": "2027-02-15",
+        "title": "JP 実質GDP 1次速報 (2026 Q4, 08:50 JST)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "gdp",
+          "cao"
+        ],
+        "source": "cao_2027",
+        "note": "JP 実質GDP 1次速報 (2026 Q4, 08:50 JST)",
+        "month": 2,
+        "week_zone": "W3_CENTRAL"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-03-09_gdp_2qe",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-03-09_gdp_2qe",
+        "date": "2027-03-09",
+        "title": "JP 実質GDP 2次速報 (2026 Q4, 08:50 JST)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "gdp",
+          "cao"
+        ],
+        "source": "cao_2027",
+        "note": "JP 実質GDP 2次速報 (2026 Q4, 08:50 JST)",
+        "month": 3,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-06-08_gdp_2qe",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-06-08_gdp_2qe",
+        "date": "2027-06-08",
+        "title": "JP 実質GDP 2次速報 (2027 Q1, 08:50 JST)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "gdp",
+          "cao"
+        ],
+        "source": "cao_2027",
+        "note": "JP 実質GDP 2次速報 (2027 Q1, 08:50 JST)",
+        "month": 6,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-01-08_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-01-08_sq",
+        "date": "2027-01-08",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 1,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-02-12_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-02-12_sq",
+        "date": "2027-02-12",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 2,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-03-12_major_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-03-12_major_sq",
+        "date": "2027-03-12",
+        "title": "JP メジャーSQ",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq",
+          "major_sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP メジャーSQ",
+        "month": 3,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-04-09_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-04-09_sq",
+        "date": "2027-04-09",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 4,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-05-14_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-05-14_sq",
+        "date": "2027-05-14",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 5,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-06-11_major_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-06-11_major_sq",
+        "date": "2027-06-11",
+        "title": "JP メジャーSQ",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq",
+          "major_sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP メジャーSQ",
+        "month": 6,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-07-09_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-07-09_sq",
+        "date": "2027-07-09",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 7,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-08-13_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-08-13_sq",
+        "date": "2027-08-13",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 8,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-09-10_major_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-09-10_major_sq",
+        "date": "2027-09-10",
+        "title": "JP メジャーSQ",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq",
+          "major_sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP メジャーSQ",
+        "month": 9,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-10-08_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-10-08_sq",
+        "date": "2027-10-08",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 10,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-11-12_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-11-12_sq",
+        "date": "2027-11-12",
+        "title": "JP ミニSQ",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP ミニSQ",
+        "month": 11,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-12-10_major_sq",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-12-10_major_sq",
+        "date": "2027-12-10",
+        "title": "JP メジャーSQ",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "sq",
+          "major_sq"
+        ],
+        "source": "jpx_schedule_2027",
+        "note": "JP メジャーSQ",
+        "month": 12,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-01-27_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-01-27_ex_rights_last",
+        "date": "2027-01-27",
+        "title": "JP 権利付き最終日（1月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（1月末銘柄）",
+        "month": 1,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-02-24_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-02-24_ex_rights_last",
+        "date": "2027-02-24",
+        "title": "JP 権利付き最終日（2月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（2月末銘柄）",
+        "month": 2,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-03-29_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-03-29_ex_rights_last",
+        "date": "2027-03-29",
+        "title": "JP 権利付き最終日（3月末本決算集中）",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（3月末本決算集中）",
+        "month": 3,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-04-27_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-04-27_ex_rights_last",
+        "date": "2027-04-27",
+        "title": "JP 権利付き最終日（4月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（4月末銘柄）",
+        "month": 4,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-05-27_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-05-27_ex_rights_last",
+        "date": "2027-05-27",
+        "title": "JP 権利付き最終日（5月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（5月末銘柄）",
+        "month": 5,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-06-28_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-06-28_ex_rights_last",
+        "date": "2027-06-28",
+        "title": "JP 権利付き最終日（6月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（6月末銘柄）",
+        "month": 6,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-07-28_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-07-28_ex_rights_last",
+        "date": "2027-07-28",
+        "title": "JP 権利付き最終日（7月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（7月末銘柄）",
+        "month": 7,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-08-27_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-08-27_ex_rights_last",
+        "date": "2027-08-27",
+        "title": "JP 権利付き最終日（8月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（8月末銘柄）",
+        "month": 8,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-09-28_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-09-28_ex_rights_last",
+        "date": "2027-09-28",
+        "title": "JP 権利付き最終日（9月末中間決算集中）",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（9月末中間決算集中）",
+        "month": 9,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-10-27_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-10-27_ex_rights_last",
+        "date": "2027-10-27",
+        "title": "JP 権利付き最終日（10月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（10月末銘柄）",
+        "month": 10,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-11-26_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-11-26_ex_rights_last",
+        "date": "2027-11-26",
+        "title": "JP 権利付き最終日（11月末銘柄）",
+        "level": "INFO",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（11月末銘柄）",
+        "month": 11,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_jp_2027-12-28_ex_rights_last",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_jp_2027-12-28_ex_rights_last",
+        "date": "2027-12-28",
+        "title": "JP 権利付き最終日（12月末銘柄）",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "jp",
+          "dividend",
+          "rights"
+        ],
+        "source": "monex_2027",
+        "note": "JP 権利付き最終日（12月末銘柄）",
+        "month": 12,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-01-05_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-01-05_ism_mfg",
+        "date": "2027-01-05",
+        "title": "US ISM Manufacturing PMI (Dec 2026)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Dec 2026)",
+        "month": 1,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-01-07_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-01-07_ism_svc",
+        "date": "2027-01-07",
+        "title": "US ISM Services PMI (Dec 2026)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Dec 2026)",
+        "month": 1,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-01-13_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-01-13_cpi_r10",
+        "date": "2027-01-13",
+        "title": "US CPI Release (Dec 2026)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Dec 2026)",
+        "month": 1,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-01-28_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-01-28_gdp_r53",
+        "date": "2027-01-28",
+        "title": "US GDP Release (Q4 2026 Advance)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q4 2026 Advance)",
+        "month": 1,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-01_ism_mfg",
+        "date": "2027-02-01",
+        "title": "US ISM Manufacturing PMI (Jan 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Jan 2027)",
+        "month": 2,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-02_jolts_r192",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-02_jolts_r192",
+        "date": "2027-02-02",
+        "title": "US JOLTS Job Openings (Dec 2026)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "jolts",
+          "fred_r192"
+        ],
+        "source": "bls_2027",
+        "note": "US JOLTS Job Openings (Dec 2026)",
+        "month": 2,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-03_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-03_ism_svc",
+        "date": "2027-02-03",
+        "title": "US ISM Services PMI (Jan 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Jan 2027)",
+        "month": 2,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-05_nfp_r50",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-05_nfp_r50",
+        "date": "2027-02-05",
+        "title": "US Employment Situation / NFP (Jan 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "nfp",
+          "fred_r50"
+        ],
+        "source": "bls_2027",
+        "note": "US Employment Situation / NFP (Jan 2027)",
+        "month": 2,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-11_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-11_cpi_r10",
+        "date": "2027-02-11",
+        "title": "US CPI Release (Jan 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Jan 2027)",
+        "month": 2,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-12_ppi_r46",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-12_ppi_r46",
+        "date": "2027-02-12",
+        "title": "US PPI Release (Jan 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ppi",
+          "fred_r46"
+        ],
+        "source": "bls_2027",
+        "note": "US PPI Release (Jan 2027)",
+        "month": 2,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-02-25_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-02-25_gdp_r53",
+        "date": "2027-02-25",
+        "title": "US GDP Release (Feb 2027 BEA Schedule)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Feb 2027 BEA Schedule)",
+        "month": 2,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-03-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-03-01_ism_mfg",
+        "date": "2027-03-01",
+        "title": "US ISM Manufacturing PMI (Feb 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Feb 2027)",
+        "month": 3,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-03-03_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-03-03_ism_svc",
+        "date": "2027-03-03",
+        "title": "US ISM Services PMI (Feb 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Feb 2027)",
+        "month": 3,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-03-10_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-03-10_cpi_r10",
+        "date": "2027-03-10",
+        "title": "US CPI Release (Feb 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Feb 2027)",
+        "month": 3,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-03-31_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-03-31_gdp_r53",
+        "date": "2027-03-31",
+        "title": "US GDP Release (Mar 2027 BEA Schedule)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Mar 2027 BEA Schedule)",
+        "month": 3,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-04-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-04-01_ism_mfg",
+        "date": "2027-04-01",
+        "title": "US ISM Manufacturing PMI (Mar 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Mar 2027)",
+        "month": 4,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-04-05_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-04-05_ism_svc",
+        "date": "2027-04-05",
+        "title": "US ISM Services PMI (Mar 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Mar 2027)",
+        "month": 4,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-04-13_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-04-13_cpi_r10",
+        "date": "2027-04-13",
+        "title": "US CPI Release (Mar 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Mar 2027)",
+        "month": 4,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-04-29_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-04-29_gdp_r53",
+        "date": "2027-04-29",
+        "title": "US GDP Release (Q1 2027 Advance)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q1 2027 Advance)",
+        "month": 4,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-03_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-03_ism_mfg",
+        "date": "2027-05-03",
+        "title": "US ISM Manufacturing PMI (Apr 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Apr 2027)",
+        "month": 5,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-04_jolts_r192",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-04_jolts_r192",
+        "date": "2027-05-04",
+        "title": "US JOLTS Job Openings (Mar 2027)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "jolts",
+          "fred_r192"
+        ],
+        "source": "bls_2027",
+        "note": "US JOLTS Job Openings (Mar 2027)",
+        "month": 5,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-05_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-05_ism_svc",
+        "date": "2027-05-05",
+        "title": "US ISM Services PMI (Apr 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Apr 2027)",
+        "month": 5,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-07_nfp_r50",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-07_nfp_r50",
+        "date": "2027-05-07",
+        "title": "US Employment Situation / NFP (Apr 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "nfp",
+          "fred_r50"
+        ],
+        "source": "bls_2027",
+        "note": "US Employment Situation / NFP (Apr 2027)",
+        "month": 5,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-12_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-12_cpi_r10",
+        "date": "2027-05-12",
+        "title": "US CPI Release (Apr 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Apr 2027)",
+        "month": 5,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-13_ppi_r46",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-13_ppi_r46",
+        "date": "2027-05-13",
+        "title": "US PPI Release (Apr 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ppi",
+          "fred_r46"
+        ],
+        "source": "bls_2027",
+        "note": "US PPI Release (Apr 2027)",
+        "month": 5,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-05-27_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-05-27_gdp_r53",
+        "date": "2027-05-27",
+        "title": "US GDP Release (Q1 2027 Second)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q1 2027 Second)",
+        "month": 5,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-01_ism_mfg",
+        "date": "2027-06-01",
+        "title": "US ISM Manufacturing PMI (May 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (May 2027)",
+        "month": 6,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-02_jolts_r192",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-02_jolts_r192",
+        "date": "2027-06-02",
+        "title": "US JOLTS Job Openings (Apr 2027)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "jolts",
+          "fred_r192"
+        ],
+        "source": "bls_2027",
+        "note": "US JOLTS Job Openings (Apr 2027)",
+        "month": 6,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-03_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-03_ism_svc",
+        "date": "2027-06-03",
+        "title": "US ISM Services PMI (May 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (May 2027)",
+        "month": 6,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-04_nfp_r50",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-04_nfp_r50",
+        "date": "2027-06-04",
+        "title": "US Employment Situation / NFP (May 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "nfp",
+          "fred_r50"
+        ],
+        "source": "bls_2027",
+        "note": "US Employment Situation / NFP (May 2027)",
+        "month": 6,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-10_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-10_cpi_r10",
+        "date": "2027-06-10",
+        "title": "US CPI Release (May 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (May 2027)",
+        "month": 6,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-11_ppi_r46",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-11_ppi_r46",
+        "date": "2027-06-11",
+        "title": "US PPI Release (May 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ppi",
+          "fred_r46"
+        ],
+        "source": "bls_2027",
+        "note": "US PPI Release (May 2027)",
+        "month": 6,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-25_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-25_gdp_r53",
+        "date": "2027-06-25",
+        "title": "US GDP Release (Q1 2027 Third)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q1 2027 Third)",
+        "month": 6,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-06-29_jolts_r192",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-06-29_jolts_r192",
+        "date": "2027-06-29",
+        "title": "US JOLTS Job Openings (May 2027)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "jolts",
+          "fred_r192"
+        ],
+        "source": "bls_2027",
+        "note": "US JOLTS Job Openings (May 2027)",
+        "month": 6,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-07-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-07-01_ism_mfg",
+        "date": "2027-07-01",
+        "title": "US ISM Manufacturing PMI (Jun 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Jun 2027)",
+        "month": 7,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-07-06_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-07-06_ism_svc",
+        "date": "2027-07-06",
+        "title": "US ISM Services PMI (Jun 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Jun 2027)",
+        "month": 7,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-07-14_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-07-14_cpi_r10",
+        "date": "2027-07-14",
+        "title": "US CPI Release (Jun 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Jun 2027)",
+        "month": 7,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-07-29_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-07-29_gdp_r53",
+        "date": "2027-07-29",
+        "title": "US GDP Release (Q2 2027 Advance)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q2 2027 Advance)",
+        "month": 7,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-08-02_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-08-02_ism_mfg",
+        "date": "2027-08-02",
+        "title": "US ISM Manufacturing PMI (Jul 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Jul 2027)",
+        "month": 8,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-08-04_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-08-04_ism_svc",
+        "date": "2027-08-04",
+        "title": "US ISM Services PMI (Jul 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Jul 2027)",
+        "month": 8,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-08-11_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-08-11_cpi_r10",
+        "date": "2027-08-11",
+        "title": "US CPI Release (Jul 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Jul 2027)",
+        "month": 8,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-08-25_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-08-25_gdp_r53",
+        "date": "2027-08-25",
+        "title": "US GDP Release (Q2 2027 Second)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q2 2027 Second)",
+        "month": 8,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-09-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-09-01_ism_mfg",
+        "date": "2027-09-01",
+        "title": "US ISM Manufacturing PMI (Aug 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Aug 2027)",
+        "month": 9,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-09-03_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-09-03_ism_svc",
+        "date": "2027-09-03",
+        "title": "US ISM Services PMI (Aug 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Aug 2027)",
+        "month": 9,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-09-03_nfp_r50",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-09-03_nfp_r50",
+        "date": "2027-09-03",
+        "title": "US Employment Situation / NFP (Aug 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "nfp",
+          "fred_r50"
+        ],
+        "source": "bls_2027",
+        "note": "US Employment Situation / NFP (Aug 2027)",
+        "month": 9,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-09-10_ppi_r46",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-09-10_ppi_r46",
+        "date": "2027-09-10",
+        "title": "US PPI Release (Aug 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ppi",
+          "fred_r46"
+        ],
+        "source": "bls_2027",
+        "note": "US PPI Release (Aug 2027)",
+        "month": 9,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-09-14_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-09-14_cpi_r10",
+        "date": "2027-09-14",
+        "title": "US CPI Release (Aug 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Aug 2027)",
+        "month": 9,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-10-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-10-01_ism_mfg",
+        "date": "2027-10-01",
+        "title": "US ISM Manufacturing PMI (Sep 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Sep 2027)",
+        "month": 10,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-10-05_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-10-05_ism_svc",
+        "date": "2027-10-05",
+        "title": "US ISM Services PMI (Sep 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Sep 2027)",
+        "month": 10,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-10-14_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-10-14_cpi_r10",
+        "date": "2027-10-14",
+        "title": "US CPI Release (Sep 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Sep 2027)",
+        "month": 10,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-10-28_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-10-28_gdp_r53",
+        "date": "2027-10-28",
+        "title": "US GDP Release (Q3 2027 Advance)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q3 2027 Advance)",
+        "month": 10,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-11-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-11-01_ism_mfg",
+        "date": "2027-11-01",
+        "title": "US ISM Manufacturing PMI (Oct 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Oct 2027)",
+        "month": 11,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-11-03_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-11-03_ism_svc",
+        "date": "2027-11-03",
+        "title": "US ISM Services PMI (Oct 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Oct 2027)",
+        "month": 11,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-11-10_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-11-10_cpi_r10",
+        "date": "2027-11-10",
+        "title": "US CPI Release (Oct 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Oct 2027)",
+        "month": 11,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-11-24_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-11-24_gdp_r53",
+        "date": "2027-11-24",
+        "title": "US GDP Release (Q3 2027 Second)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q3 2027 Second)",
+        "month": 11,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-12-01_ism_mfg",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-12-01_ism_mfg",
+        "date": "2027-12-01",
+        "title": "US ISM Manufacturing PMI (Nov 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "manufacturing",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Manufacturing PMI (Nov 2027)",
+        "month": 12,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-12-03_ism_svc",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-12-03_ism_svc",
+        "date": "2027-12-03",
+        "title": "US ISM Services PMI (Nov 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "ism",
+          "services",
+          "fred_fallback"
+        ],
+        "source": "ism_2027",
+        "note": "US ISM Services PMI (Nov 2027)",
+        "month": 12,
+        "week_zone": "W1_OPEN_NFP"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-12-10_cpi_r10",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-12-10_cpi_r10",
+        "date": "2027-12-10",
+        "title": "US CPI Release (Nov 2027)",
+        "level": "ALERT",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "cpi",
+          "fred_r10"
+        ],
+        "source": "bls_2027",
+        "note": "US CPI Release (Nov 2027)",
+        "month": 12,
+        "week_zone": "W2_SQ_CPI"
+      }
+    },
+    {
+      "op": "ADD",
+      "id": "ev_us_2027-12-22_gdp_r53",
+      "layer": "l2_calendar",
+      "item": {
+        "id": "ev_us_2027-12-22_gdp_r53",
+        "date": "2027-12-22",
+        "title": "US GDP Release (Q3 2027 Third)",
+        "level": "WARN",
+        "polarity": "BOTH",
+        "tags": [
+          "us",
+          "gdp",
+          "fred_r53"
+        ],
+        "source": "bea_2027",
+        "note": "US GDP Release (Q3 2027 Third)",
+        "month": 12,
+        "week_zone": "W4_CLOSE_DIV"
+      }
+    }
+  ]
+}
