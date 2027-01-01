@@ -7,8 +7,13 @@
 </head>
 <body style="margin:0;background:#0b101b;color:#f1f5f9;">
   <div id="app"></div>
+  <div id="ca-diag" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#1e1b4b;color:#e0e7ff;border:1px solid #818cf8;border-radius:8px;padding:8px 10px;font:12px/1.4 monospace;white-space:pre-wrap;">DIAG: INIT</div>
   <script type="module">
     const appEl = document.getElementById("app");
+    const diagEl = document.getElementById("ca-diag");
+    const setDiag = (msg) => {
+      if (diagEl) diagEl.textContent = msg;
+    };
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -20,6 +25,7 @@
     }
 
     function showFatal(title, detail) {
+      setDiag(`FATAL: ${title}\n${detail}`);
       if (!appEl) return;
       appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${escapeHtml(title)}\n\n${escapeHtml(detail)}</pre>`;
     }
@@ -32,14 +38,13 @@
     });
 
     try {
-      if (appEl) appEl.textContent = "1/3 importing...";
+      setDiag("DIAG: 1/3 importing modules...");
       const { CoreMod } = await import("./engine.js");
       const GlossaryMod = await import("./glossary.js");
       const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
 
-      if (appEl) appEl.textContent = "2/3 loading bundle...";
       if (!CoreMod || typeof CoreMod.validateState !== "function") {
         throw new Error("engine.js の CoreMod.validateState が見つかりません。");
       }
@@ -47,6 +52,7 @@
         throw new Error("ui.js の createCalendarUI が見つかりません。");
       }
 
+      setDiag("DIAG: 2/3 loading bundle...");
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
       const repo = createRepoClient({
         repoUrl,
@@ -58,7 +64,7 @@
       if (!loaded || !loaded.ok || !loaded.state) {
         showFatal(
           "配信バンドルの読み込みに失敗しました",
-          `URL: ${repoUrl}\n理由: ${loaded?.error || "load failed"}\n\n確認ポイント: deploy.yml のビルドで site/state.bundle.json が生成されているか確認してください。`
+          `URL: ${repoUrl}\n理由: ${loaded?.error || "load failed"}`
         );
         return;
       }
@@ -102,6 +108,7 @@
 
       const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
 
+      setDiag("DIAG: 3/3 creating UI...");
       uiRef = createCalendarUI(appEl, {
         buildMonthView: CoreMod.buildMonthView,
         validatePatch: CoreMod.validatePatch,
@@ -117,6 +124,7 @@
         uiRef.setStatus("warn", loaded.warning);
         if (typeof uiRef.render === "function") uiRef.render();
       }
+      setDiag("DIAG: OK");
     } catch (err) {
       showFatal("起動エラー", err?.stack || err?.message || String(err));
     }
