@@ -18,6 +18,8 @@ const LEVEL_MAP = Object.freeze({
   LOW: "INFO",
 });
 
+const POLARITY_SET = new Set(["PLUS", "MINUS", "BOTH"]);
+
 function fallbackDeepClone(value) {
   if (typeof CoreMod?.deepClone === "function") {
     return CoreMod.deepClone(value);
@@ -63,11 +65,19 @@ function normalizeLevel(level) {
   return LEVEL_MAP[key] || "INFO";
 }
 
+function normalizePolarity(polarity) {
+  const key = String(polarity ?? "").trim().toUpperCase();
+  return POLARITY_SET.has(key) ? key : "BOTH";
+}
+
 function normalizeItem(item, fallbackLayer) {
   if (!item || typeof item !== "object") return item;
   const cloned = fallbackDeepClone(item);
   if (cloned.level !== undefined) {
     cloned.level = normalizeLevel(cloned.level);
+  }
+  if (cloned.polarity !== undefined) {
+    cloned.polarity = normalizePolarity(cloned.polarity);
   }
   if (!cloned.source_layer && fallbackLayer) {
     cloned.source_layer = fallbackLayer;
