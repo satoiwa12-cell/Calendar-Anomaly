@@ -34,7 +34,7 @@
     try {
       const { CoreMod } = await import("./engine.js");
       const GlossaryMod = await import("./glossary.js");
-      const { createRepoClient } = await import("./repo_client.js");
+      const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
 
@@ -45,34 +45,18 @@
         throw new Error("ui.js の createCalendarUI が見つかりません。");
       }
 
-      const candidateUrls = [
-        new URL("./data/calendar-state.json", import.meta.url).href,
-        new URL("../data/calendar-state.json", import.meta.url).href,
-      ];
+      const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
+      const repo = createRepoClient({
+        repoUrl,
+        validateState: CoreMod.validateState,
+        deepClone: CoreMod.deepClone,
+      });
 
-      let repo = null;
-      let loaded = null;
-      const errors = [];
-
-      for (const repoUrl of candidateUrls) {
-        const client = createRepoClient({
-          repoUrl,
-          validateState: CoreMod.validateState,
-          deepClone: CoreMod.deepClone,
-        });
-        const res = await client.loadInitial({ acceptMatchingDraft: true });
-        if (res && res.ok && res.state) {
-          repo = client;
-          loaded = res;
-          break;
-        }
-        errors.push(`${repoUrl} -> ${res?.error || "load failed"}`);
-      }
-
-      if (!repo || !loaded || !loaded.state) {
+      const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
+      if (!loaded || !loaded.ok || !loaded.state) {
         showFatal(
-          "Repoデータの読み込みに失敗しました",
-          `試行したURL:\n${errors.join("\n")}\n\n確認ポイント: data/calendar-state.json が GitHub Pages の公開ルートに配置されているか確認してください。`
+          "配信バンドルの読み込みに失敗しました",
+          `URL: ${repoUrl}\n理由: ${loaded?.error || "load failed"}\n\n確認ポイント: deploy.yml のビルドで site/state.bundle.json が生成されているか確認してください。`
         );
         return;
       }
@@ -100,7 +84,7 @@
         importStateJson(rawText) {
           try {
             const parsed = JSON.parse(rawText);
-            const candidate = parsed?.state && typeof parsed.state === "object" ? parsed.state : parsed;
+            const candidate = normalizeIncomingState(parsed);
             const v = CoreMod.validateState(candidate);
             if (!v.ok) return { ok: false, error: (v.errors || []).join(", ") };
             return { ok: true, state: candidate, imported_snapshots: 0 };
