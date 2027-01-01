@@ -1,1 +1,500 @@
+{
+  "schema_version": "2.1.0",
+  "mode": "alert_only",
+  "meta": {
+    "active_year": 2027,
+    "repo_revision": "2027-01-01-r1",
+    "seed_version": "2027.1.0-repo",
+    "updated_at": "2027-01-01T00:00:00Z"
+  },
+  "disabled_ids": [],
+  "glossary_overrides": [],
+  "l1_base": [
+    {
+      "id": "L1-01-NISA",
+      "month": 1,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "PLUS",
+      "level": "WARN",
+      "tags": ["NISA", "年初需給"],
+      "note": "年初需給・資金流入警戒。非課税枠の買い需要が意識されやすい一方、通過後の利確や需給一巡にも注意。"
+    },
+    {
+      "id": "L1-01-FLOW",
+      "month": 1,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["需給", "為替", "暫定"],
+      "note": "年初資金フローの変化と海外イベント重なり帯。トレンド反転・寄り付きギャップ・スプレッド拡大に注意。"
+    },
+    {
+      "id": "L1-02-EARN",
+      "month": 2,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["決算ピーク"],
+      "note": "第3四半期決算集中帯。個別ギャップと指数寄与度偏重、セクター間逆行に注意。"
+    },
+    {
+      "id": "L1-03-DIV",
+      "month": 3,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "MINUS",
+      "level": "WARN",
+      "tags": ["権利落ち", "期末需給"],
+      "note": "3月期末配当権利落ち・配当再投資フロー警戒。理論値下落分と実質トレンドの混同に注意。"
+    },
+    {
+      "id": "L1-04-FLOW",
+      "month": 4,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "INFO",
+      "tags": ["新年度需給"],
+      "note": "新年度入り・機関投資家フロー立ち上がり確認。初期ポジション構築の歪みに注意。"
+    },
+    {
+      "id": "L1-05-GW",
+      "month": 5,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["決算ピーク", "薄商い"],
+      "note": "本決算ピークと連休前後の流動性低下に注意。板薄時のスリッページ・持ち越しギャップを点検。"
+    },
+    {
+      "id": "L1-06-REBAL",
+      "month": 6,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["リバランス", "MSQ"],
+      "note": "6月メジャーSQ・インデックス入替リバランス警戒。引け付近の需給偏りと翌営業日の剥落に注意。"
+    },
+    {
+      "id": "L1-07-DIV",
+      "month": 7,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "INFO",
+      "level": "INFO",
+      "tags": ["ETF分配金"],
+      "note": "7月ETF・投信決算および分配落ち需給。市場価格とNAV乖離や再投資時間帯を確認。"
+    },
+    {
+      "id": "L1-08-OBON",
+      "month": 8,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["薄商い", "為替"],
+      "note": "夏枯れ・流動性低下時の為替急変・仕掛けダマシ警戒。海外休場明けのギャップにも備える。"
+    },
+    {
+      "id": "L1-09-DIV",
+      "month": 9,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "MINUS",
+      "level": "WARN",
+      "tags": ["権利落ち", "中間需給"],
+      "note": "9月中間配当権利落ち・MSQ重なり警戒。裁定解消と配当再投資のタイミングを確認。"
+    },
+    {
+      "id": "L1-10-EARN",
+      "month": 10,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["決算ピーク"],
+      "note": "中間決算・ガイダンス修正に伴うセクター入れ替え警戒。主力決算跨ぎの逆行リスクに注意。"
+    },
+    {
+      "id": "L1-11-FLOW",
+      "month": 11,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "INFO",
+      "tags": ["海外休場"],
+      "note": "米国サンクスギビング前後の流動性変化に注意。出来高細りによるフェイクブレイクを警戒。"
+    },
+    {
+      "id": "L1-12-DIV",
+      "month": 12,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["年末需給", "MSQ"],
+      "note": "12月メジャーSQ・年末需給調整・受渡偏重警戒。建玉整理による歪みと年明け巻き戻しに注意。"
+    }
+  ],
+  "l2_calendar": [
+    {
+      "id": "CAL-2027-01-SQ",
+      "date": "2027-01-08",
+      "month": 1,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["メジャーSQ"],
+      "window": [-1, 2],
+      "note": "SQ前後ウィンドウ（[-1, 2]）。裁定解消と精算フローで寄り付き・引けに値幅が出やすく、通過後の方向感喪失にも注意。"
+    },
+    {
+      "id": "CAL-2027-01-NFP",
+      "date": "2027-01-08",
+      "month": 1,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["NFP", "雇用統計", "基準日"],
+      "window": [0, 1],
+      "note": "米雇用統計ウィンドウ（[0, 1]）。2027-01-08はSQと同日のためイベント衝突・逆行・スプレッド拡大に注意。"
+    },
+    {
+      "id": "CAL-2027-01-CPI",
+      "date": "2027-01-13",
+      "month": 1,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "インフレ", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。SQ・NFP直後の金利再評価と指数ギャップ、発表直後の初期スパイク剥落に注意。"
+    },
+    {
+      "id": "CAL-2027-01-BOJ",
+      "date": "2027-01-22",
+      "month": 1,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "金融政策", "暫定"],
+      "window": [-1, 1],
+      "note": "日銀金融政策決定会合の定例枠（暫定）。国内金利・為替・TOPIX乖離と発表前後のスプレッド拡大に注意。"
+    },
+    {
+      "id": "CAL-2027-01-FOMC",
+      "date": "2027-01-28",
+      "month": 1,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "金利"],
+      "window": [-1, 1],
+      "note": "FOMC前後ウィンドウ（[-1, 1]）。米金利・ドル円急変と翌朝寄り付きギャップに注意（2026-12-19時点確認）。"
+    },
+    {
+      "id": "CAL-2027-01-PCE",
+      "date": "2027-01-29",
+      "month": 1,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["PCE", "米PCE", "暫定"],
+      "window": [0, 1],
+      "note": "米PCE定例枠（暫定）。FOMC直後・月末需給と重なるドル円振れと引け付近の建玉調整に注意。"
+    },
+    {
+      "id": "CAL-2027-02-NFP",
+      "date": "2027-02-05",
+      "month": 2,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["NFP", "雇用統計", "暫定"],
+      "window": [0, 1],
+      "note": "米雇用統計定例枠（暫定）。平均時給の改定・上振れと週末クローズ前の持ち高調整に注意。"
+    },
+    {
+      "id": "CAL-2027-02-CPI",
+      "date": "2027-02-10",
+      "month": 2,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。予想乖離時の金利・為替・先物往復値幅に注意。"
+    },
+    {
+      "id": "CAL-2027-03-MSQ",
+      "date": "2027-03-12",
+      "month": 3,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["メジャーSQ", "MSQ"],
+      "window": [-1, 1],
+      "note": "3月メジャーSQ前後ウィンドウ。ロールオーバーと裁定解消が重なり、ブレイクの信頼度低下に注意。"
+    },
+    {
+      "id": "CAL-2027-03-FOMC",
+      "date": "2027-03-17",
+      "month": 3,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "ドットチャート", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（SEP/ドットチャート公表回・暫定）。金利見通し改定に伴う深夜〜翌朝の急変に注意。"
+    },
+    {
+      "id": "CAL-2027-03-BOJ",
+      "date": "2027-03-19",
+      "month": 3,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "暫定"],
+      "window": [-1, 0],
+      "note": "日銀金融政策決定会合（暫定）。期末需給と重なる為替・金利の振れ幅に注意。"
+    },
+    {
+      "id": "CAL-2027-04-NFP",
+      "date": "2027-04-02",
+      "month": 4,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "WARN",
+      "tags": ["NFP", "雇用統計", "暫定"],
+      "window": [0, 1],
+      "note": "米雇用統計定例枠（暫定）。新年度立ち上がり需給と重なる初動のダマシに注意。"
+    },
+    {
+      "id": "CAL-2027-04-CPI",
+      "date": "2027-04-14",
+      "month": 4,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。金利再評価による指数・為替のギャップに注意。"
+    },
+    {
+      "id": "CAL-2027-04-BOJ",
+      "date": "2027-04-28",
+      "month": 4,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "暫定"],
+      "window": [-1, 0],
+      "note": "日銀金融政策決定会合（暫定）。大型連休前の持ち高調整と流動性低下に注意。"
+    },
+    {
+      "id": "CAL-2027-05-FOMC",
+      "date": "2027-05-05",
+      "month": 5,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "金利", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（暫定）。連休明けの需給再開と金利反応の重なりに注意。"
+    },
+    {
+      "id": "CAL-2027-05-CPI",
+      "date": "2027-05-12",
+      "month": 5,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。本決算ピークと重なる個別・指数の振れに注意。"
+    },
+    {
+      "id": "CAL-2027-06-MSQ",
+      "date": "2027-06-11",
+      "month": 6,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["メジャーSQ", "MSQ"],
+      "window": [-1, 1],
+      "note": "6月メジャーSQ前後ウィンドウ。指数リバランスと裁定解消に伴う引け偏りに注意。"
+    },
+    {
+      "id": "CAL-2027-06-FOMC",
+      "date": "2027-06-16",
+      "month": 6,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "ドットチャート", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（SEP/ドットチャート公表回・暫定）。政策金利・見通しのねじれに注意。"
+    },
+    {
+      "id": "CAL-2027-06-BOJ",
+      "date": "2027-06-18",
+      "month": 6,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "暫定"],
+      "window": [-1, 0],
+      "note": "日銀金融政策決定会合（暫定）。FOMC直後の為替・国内金利再調整に注意。"
+    },
+    {
+      "id": "CAL-2027-07-CPI",
+      "date": "2027-07-14",
+      "month": 7,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。ETF分配落ちと重なる需給の歪みに注意。"
+    },
+    {
+      "id": "CAL-2027-07-FOMC",
+      "date": "2027-07-28",
+      "month": 7,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "金利", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（暫定）。月末需給と重なるドル円・金利の急変に注意。"
+    },
+    {
+      "id": "CAL-2027-07-BOJ",
+      "date": "2027-07-30",
+      "month": 7,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "暫定"],
+      "window": [-1, 0],
+      "note": "日銀金融政策決定会合（暫定）。FOMC連続通過後の逆行・乖離に注意。"
+    },
+    {
+      "id": "CAL-2027-08-CPI",
+      "date": "2027-08-11",
+      "month": 8,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。夏枯れの薄商い環境でのオーバーシュートに注意。"
+    },
+    {
+      "id": "CAL-2027-09-MSQ",
+      "date": "2027-09-10",
+      "month": 9,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["メジャーSQ", "MSQ"],
+      "window": [-1, 1],
+      "note": "9月メジャーSQ前後ウィンドウ。中間配当権利落ち前の建玉調整とボラティリティに注意。"
+    },
+    {
+      "id": "CAL-2027-09-FOMC",
+      "date": "2027-09-22",
+      "month": 9,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "ドットチャート", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（SEP/ドットチャート公表回・暫定）。期末需給と重なる金利再評価に注意。"
+    },
+    {
+      "id": "CAL-2027-10-CPI",
+      "date": "2027-10-13",
+      "month": 10,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。中間決算期と重なる指数・セクターの振れに注意。"
+    },
+    {
+      "id": "CAL-2027-10-BOJ",
+      "date": "2027-10-29",
+      "month": 10,
+      "week_zone": "W4_CLOSE_DIV",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "暫定"],
+      "window": [-1, 0],
+      "note": "日銀金融政策決定会合（暫定）。月末需給と為替急変の重なりに注意。"
+    },
+    {
+      "id": "CAL-2027-11-FOMC",
+      "date": "2027-11-03",
+      "month": 11,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "金利", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（暫定）。月初需給と重なる金利・先物のギャップに注意。"
+    },
+    {
+      "id": "CAL-2027-11-CPI",
+      "date": "2027-11-10",
+      "month": 11,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["CPI", "米CPI", "暫定"],
+      "window": [0, 1],
+      "note": "米CPI定例枠（暫定）。サンクスギビング前のポジション調整に注意。"
+    },
+    {
+      "id": "CAL-2027-12-MSQ",
+      "date": "2027-12-10",
+      "month": 12,
+      "week_zone": "W2_SQ_CPI",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["メジャーSQ", "MSQ"],
+      "window": [-1, 1],
+      "note": "12月メジャーSQ前後ウィンドウ。年末需給調整と重なる精算・裁定解消に注意。"
+    },
+    {
+      "id": "CAL-2027-12-FOMC",
+      "date": "2027-12-15",
+      "month": 12,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["FOMC", "ドットチャート", "暫定"],
+      "window": [-1, 1],
+      "note": "FOMC定例枠（SEP/ドットチャート公表回・暫定）。年次見通しと薄商い環境での急変に注意。"
+    },
+    {
+      "id": "CAL-2027-12-BOJ",
+      "date": "2027-12-20",
+      "month": 12,
+      "week_zone": "W3_CENTRAL",
+      "polarity": "BOTH",
+      "level": "ALERT",
+      "tags": ["BOJ", "日銀", "暫定"],
+      "window": [-1, 0],
+      "note": "日銀金融政策決定会合（暫定）。年末需給と重なる国内金利・為替の振れに注意。"
+    }
+  ],
+  "l3_overlays": [
+    {
+      "id": "OVR-SAMPLE-EXP",
+      "action": "ADD",
+      "date": "2027-01-05",
+      "month": 1,
+      "week_zone": "W1_OPEN_NFP",
+      "polarity": "MINUS",
+      "level": "INFO",
+      "tags": ["期限切れサンプル"],
+      "expires_on": "2027-01-10",
+      "reason": "期限切れ除外動作確認用。基準日が expires_on を超えた際に自動除外されるかを検証するサンプル。"
+    }
+  ]
+}
 
