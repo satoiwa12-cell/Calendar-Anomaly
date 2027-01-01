@@ -3,73 +3,40 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Runtime Probe</title>
+  <title>Runtime Probe 2</title>
 </head>
 <body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;padding:14px;">
-  <div id="app"></div>
-  <pre id="out" style="white-space:pre-wrap;font-size:12px;line-height:1.5;margin-top:12px;">STEP_START</pre>
+  <pre id="out" style="white-space:pre-wrap;font-size:12px;line-height:1.5;">P2_START</pre>
   <script type="module">
-    const appEl = document.getElementById("app");
     const out = document.getElementById("out");
     const log = (m) => { out.textContent += "\n" + m; };
+    window.addEventListener("error", (e) => log("WIN_ERR: " + (e.message || e.filename)));
+    window.addEventListener("unhandledrejection", (e) => log("REJ_ERR: " + (e.reason?.message || e.reason)));
 
-    try {
-      const { CoreMod } = await import("./engine.js");
-      const GlossaryMod = await import("./glossary.js");
-      const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
-      const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
-      const { createCalendarUI } = await import("./ui.js");
-      log("1. imports ok");
+    (async () => {
+      try {
+        const eng = await import("./engine.js");
+        log("ok engine: " + Object.keys(eng).join(","));
+        const glo = await import("./glossary.js");
+        log("ok glossary");
+        const repoMod = await import("./repo_client.js");
+        log("ok repo_client");
+        const patchMod = await import("./patch_io.js");
+        log("ok patch_io");
+        const uiMod = await import("./ui.js");
+        log("ok ui: " + Object.keys(uiMod).join(","));
 
-      const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
-      const repo = createRepoClient({
-        repoUrl,
-        validateState: CoreMod.validateState,
-        deepClone: CoreMod.deepClone,
-      });
-      const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-      log(`2. loadInitial ok=${loaded?.ok} err=${loaded?.error || ""}`);
-      if (!loaded?.ok || !loaded?.state) return;
-
-      let uiRef = null;
-      const storageAdapter = {
-        maxSnapshots: repo.maxSnapshots,
-        getSourceInfo: repo.getSourceInfo,
-        listSnapshots: repo.listSnapshots,
-        commitStateWithSnapshot: repo.commitStateWithSnapshot,
-        rollbackToSnapshot: repo.rollbackToSnapshot,
-        discardDraft: repo.discardDraft,
-        reloadFromRepo: async () => {
-          const r = await repo.loadInitial({ acceptMatchingDraft: false });
-          return r.ok ? { ok: true, state: r.state, warning: r.warning || null } : { ok: false, error: r.error || "reload failed" };
-        },
-        exportStateJson: (stateOrOpts) => {
-          const cur = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
-          return repo.exportStateJson(cur || (stateOrOpts?.state ?? stateOrOpts));
-        },
-        importStateJson: (rawText) => {
-          const parsed = JSON.parse(rawText);
-          const candidate = normalizeIncomingState(parsed);
-          const v = CoreMod.validateState(candidate);
-          return v.ok ? { ok: true, state: candidate, imported_snapshots: 0 } : { ok: false, error: (v.errors || []).join(", ") };
-        },
-      };
-
-      const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
-      uiRef = createCalendarUI(appEl, {
-        buildMonthView: CoreMod.buildMonthView,
-        validatePatch: CoreMod.validatePatch,
-        applyPatch: CoreMod.applyPatch,
-        extractAndParsePatch,
-        buildDiffPreview,
-        storage: storageAdapter,
-        initialState: loaded.state,
-        glossary: glossaryConfig,
-      });
-      out.remove();
-    } catch (e) {
-      log(`ERR: ${e?.name || "Error"}: ${e?.message || e}\n${e?.stack || ""}`);
-    }
+        const repo = repoMod.createRepoClient({
+          repoUrl: new URL("./state.bundle.json", import.meta.url).href,
+          validateState: eng.CoreMod.validateState,
+          deepClone: eng.CoreMod.deepClone,
+        });
+        const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
+        log("loadInitial: " + loaded?.ok + " / " + (loaded?.error || ""));
+      } catch (e) {
+        log("CATCH: " + (e?.stack || e?.message || e));
+      }
+    })();
   </script>
 </body>
 </html>
