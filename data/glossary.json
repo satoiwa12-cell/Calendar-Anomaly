@@ -9,6 +9,11 @@
       "id": "ex_div",
       "label": "配当権利落ち",
       "aliases": ["dividend_ex"]
+    },
+    "nisa": {
+      "id": "nisa",
+      "label": "NISA",
+      "aliases": ["新NISA", "nisa_flow"]
     }
   },
   "overrides": {}
