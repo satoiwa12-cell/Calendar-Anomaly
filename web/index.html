@@ -3,11 +3,65 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Alert-Only マーケットカレンダー (2027 SSOT)</title>
+  <title>Alert-Only マーケットカレンダー（GitHub正）</title>
 </head>
 <body>
   <div id="app"></div>
-  <pre id="boot-error" style="display:none;color:#991b1b;background:#fef2f2;border:1px solid #ef4444;border-radius:8px;padding:12px;margin:12px;font-size:12px;white-space:pre-wrap;"></pre>
-  <script type="module" src="./ui.js"></script>
+  <script type="module">
+    import { buildMonthView, validatePatch, applyPatch, validateState } from "./core.js";
+    import * as GlossaryMod from "./glossary.js";
+    import { createRepoClient } from "./repo_client.js";
+    import { extractAndParsePatch, buildDiffPreview } from "./patch_io.js";
+    import { createCalendarUI } from "./UI.js";
+
+    const appEl = document.getElementById("app");
+    const repo = createRepoClient({
+      repoUrl: "./data/calendar-state.json",
+      validateState,
+    });
+
+    const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
+    if (!loaded.ok || !loaded.state) {
+      appEl.innerHTML = `<pre style="color:#fca5a5;background:#1f1118;padding:16px;border-radius:10px;">Repoデータの読み込みに失敗しました: ${loaded.error}</pre>`;
+      throw new Error(loaded.error);
+    }
+
+    const storageAdapter = {
+      maxSnapshots: repo.maxSnapshots,
+      getSourceInfo: repo.getSourceInfo,
+      listSnapshots: repo.listSnapshots,
+      commitStateWithSnapshot: repo.commitStateWithSnapshot,
+      rollbackToSnapshot: repo.rollbackToSnapshot,
+      discardDraft: repo.discardDraft,
+      exportStateJson: (opts) => repo.exportStateJson(ui?.getState ? ui.getState() : opts),
+      importStateJson(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          const candidate = parsed?.state && typeof parsed.state === "object" ? parsed.state : parsed;
+          const v = validateState(candidate);
+          if (!v.ok) return { ok: false, error: v.errors.join(", ") };
+          return { ok: true, state: candidate, imported_snapshots: 0 };
+        } catch (e) {
+          return { ok: false, error: e?.message || String(e) };
+        }
+      },
+    };
+
+    const ui = createCalendarUI(appEl, {
+      buildMonthView,
+      validatePatch,
+      applyPatch,
+      extractAndParsePatch,
+      buildDiffPreview,
+      storage: storageAdapter,
+      initialState: loaded.state,
+      glossary: GlossaryMod,
+    });
+
+    if (loaded.warning && ui?.setStatus) {
+      ui.setStatus("warn", loaded.warning);
+      ui.render();
+    }
+  </script>
 </body>
 </html>
