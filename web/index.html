@@ -5,72 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Alert-Only マーケットカレンダー（GitHub正）</title>
 </head>
-<body style="margin:0;background:#0b101b;color:#f1f5f9;">
+<body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;">
   <div id="app"></div>
-  <div id="ca-diag" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#1e1b4b;color:#e0e7ff;border:1px solid #818cf8;border-radius:8px;padding:8px 10px;font:12px/1.4 monospace;white-space:pre-wrap;">DIAG: INIT</div>
   <script type="module">
     const appEl = document.getElementById("app");
-    const diagEl = document.getElementById("ca-diag");
-    const setDiag = (msg) => {
-      if (diagEl) diagEl.textContent = msg;
+    const showErr = (label, e) => {
+      if (!appEl) return;
+      const msg = e && (e.stack || e.message) ? (e.stack || e.message) : String(e);
+      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${label}\n\n${msg}</pre>`;
     };
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    function showFatal(title, detail) {
-      setDiag(`FATAL: ${title}\n${detail}`);
-      if (!appEl) return;
-      appEl.innerHTML = `<pre style="color:#fda4af;background:#1f1118;border:1px solid #fb7185;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:12px;line-height:1.5;margin:16px;">${escapeHtml(title)}\n\n${escapeHtml(detail)}</pre>`;
-    }
-
-    window.addEventListener("error", (e) => {
-      showFatal("Window Error", e.message || String(e.error || e));
-    });
-    window.addEventListener("unhandledrejection", (e) => {
-      showFatal("Unhandled Rejection", e.reason?.message || String(e.reason || e));
-    });
+    window.addEventListener("error", (ev) => showErr("Window Error", ev.error || ev.message));
+    window.addEventListener("unhandledrejection", (ev) => showErr("Unhandled Rejection", ev.reason));
 
     try {
-      setDiag("DIAG: 1/3 importing modules...");
       const { CoreMod } = await import("./engine.js");
       const GlossaryMod = await import("./glossary.js");
       const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
 
-      if (!CoreMod || typeof CoreMod.validateState !== "function") {
-        throw new Error("engine.js の CoreMod.validateState が見つかりません。");
-      }
-      if (typeof createCalendarUI !== "function") {
-        throw new Error("ui.js の createCalendarUI が見つかりません。");
-      }
-
-      setDiag("DIAG: 2/3 loading bundle...");
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
       const repo = createRepoClient({
         repoUrl,
         validateState: CoreMod.validateState,
         deepClone: CoreMod.deepClone,
       });
-
       const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
       if (!loaded || !loaded.ok || !loaded.state) {
-        showFatal(
-          "配信バンドルの読み込みに失敗しました",
-          `URL: ${repoUrl}\n理由: ${loaded?.error || "load failed"}`
-        );
+        showErr("Bundle Load Error", loaded && loaded.error ? loaded.error : "load failed");
         return;
       }
 
       let uiRef = null;
-
       const storageAdapter = {
         maxSnapshots: repo.maxSnapshots,
         getSourceInfo: repo.getSourceInfo,
@@ -78,37 +45,28 @@
         commitStateWithSnapshot: repo.commitStateWithSnapshot,
         rollbackToSnapshot: repo.rollbackToSnapshot,
         discardDraft: repo.discardDraft,
-        async reloadFromRepo() {
+        reloadFromRepo: async () => {
           const res = await repo.loadInitial({ acceptMatchingDraft: false });
-          if (!res.ok || !res.state) {
-            return { ok: false, error: res?.error || "Repo reload failed" };
-          }
-          return { ok: true, state: res.state, warning: res.warning || null };
+          return res.ok
+            ? { ok: true, state: res.state, warning: res.warning || null }
+            : { ok: false, error: (res && res.error) || "reload failed" };
         },
-        exportStateJson(stateOrOpts) {
+        exportStateJson: (stateOrOpts) => {
           const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
           const candidate = current || (stateOrOpts && stateOrOpts.state ? stateOrOpts.state : stateOrOpts);
           return repo.exportStateJson(candidate);
         },
-        importStateJson(rawText) {
-          if (typeof rawText !== "string" || !rawText.trim()) {
-            return { ok: false, error: "JSONテキストが空です。" };
-          }
-          try {
-            const parsed = JSON.parse(rawText);
-            const candidate = normalizeIncomingState(parsed);
-            const v = CoreMod.validateState(candidate);
-            if (!v.ok) return { ok: false, error: (v.errors || []).join(", ") };
-            return { ok: true, state: candidate, imported_snapshots: 0 };
-          } catch (e) {
-            return { ok: false, error: e?.message || String(e) };
-          }
+        importStateJson: (rawText) => {
+          const parsed = JSON.parse(rawText);
+          const candidate = normalizeIncomingState(parsed);
+          const v = CoreMod.validateState(candidate);
+          return v.ok
+            ? { ok: true, state: candidate, imported_snapshots: 0 }
+            : { ok: false, error: (v.errors || []).join(", ") };
         },
       };
 
       const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
-
-      setDiag("DIAG: 3/3 creating UI...");
       uiRef = createCalendarUI(appEl, {
         buildMonthView: CoreMod.buildMonthView,
         validatePatch: CoreMod.validatePatch,
@@ -124,9 +82,8 @@
         uiRef.setStatus("warn", loaded.warning);
         if (typeof uiRef.render === "function") uiRef.render();
       }
-      setDiag("DIAG: OK");
-    } catch (err) {
-      showFatal("起動エラー", err?.stack || err?.message || String(err));
+    } catch (e) {
+      showErr("UI_ERR", e);
     }
   </script>
 </body>
