@@ -108,7 +108,7 @@ jobs:
           import sys
 
           sys.path.insert(0, "src")
-          from anomaly_cal.engine import apply_patch
+          from anomaly_cal.engine import dry_run_patch
 
           state_path = pathlib.Path("data/state.json")
           patch_path = pathlib.Path("out/event_patch.json")
@@ -121,13 +121,16 @@ jobs:
               print("has_changes=false (ops_count=0)")
               raise SystemExit(0)
 
-          res = apply_patch(state, patch)
+          res = dry_run_patch(state, patch)
+          if not res.valid:
+              raise RuntimeError("dry_run_patch failed: " + "; ".join(res.errors))
+
           state_path.write_text(
               json.dumps(res.next_state, indent=2, ensure_ascii=False) + "\n",
               encoding="utf-8",
           )
           pathlib.Path("has_changes.txt").write_text("true\n", encoding="utf-8")
-          print(f"has_changes=true (adds={res.adds})")
+          print(f"has_changes=true (adds={res.adds}, modifies={res.modifies}, disables={res.disables})")
           EOF
 
       - name: Evaluate changes & PR status
