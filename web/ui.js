@@ -152,7 +152,7 @@ function defaultStyles() {
       margin-top: 10px;
       padding-top: 8px;
       border-top: 1px solid var(--border-subtle);
-      max-height: 42dvh;
+      max-height: 44dvh;
       overflow-y: auto;
     }
 
@@ -306,7 +306,7 @@ function defaultStyles() {
     .badge-info { background: var(--info-bg); color: var(--info-fg); border: 1px solid rgba(96, 165, 250, 0.4); }
     .badge-win { background: var(--win-bg); color: var(--win-fg); border: 1px solid rgba(74, 222, 128, 0.5); }
 
-    .ca-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .ca-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
     .ca-tag {
       font-size: 10px;
       padding: 1px 6px;
@@ -329,15 +329,18 @@ function defaultStyles() {
     .ca-ev-row:last-child { border-bottom: none; }
     .ca-ev-jump {
       border: 1px solid var(--border-subtle);
-      background: transparent;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 10px;
       color: inherit;
       width: 100%;
       text-align: left;
-      padding: 8px 0;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       cursor: pointer;
     }
     .ca-ev-jump:hover .ca-ev-title { color: var(--accent); }
     .ca-ev-title { font-weight: 700; }
+    .ca-ev-body { font-size: 12px; line-height: 1.55; color: var(--text-primary); white-space: pre-line; margin-top: 4px; }
 
     .ca-glossary-item {
       border: 1px solid var(--border-subtle);
@@ -524,7 +527,8 @@ export function createCalendarUI(container, deps) {
               <span class="${levelBadgeClass(it.level)}">${escapeHtml(it.level)}</span>
               ${it.is_window_hit ? '<span class="badge badge-win">WINDOW</span>' : ""}
               <strong>${escapeHtml(eventLabel(it))}</strong>
-              <div style="margin-top:4px;">${escapeHtml(it.note || it.reason || "根拠メモなし")}</div>
+              <div class="ca-ev-body">${escapeHtml(it.note || it.reason || "根拠メモなし")}</div>
+              ${matchedGlossary?.watch_point ? `<div class="ca-sub" style="margin-top:4px;">警戒ポイント: ${escapeHtml(matchedGlossary.watch_point)}</div>` : ""}
               <div class="ca-sub" style="margin-top:3px;">${escapeHtml(metaParts.join(" / "))}</div>
               <div class="ca-tags">
                 ${tags.map((t) => `<span class="ca-tag">#${escapeHtml(t)}</span>`).join("")}
@@ -559,11 +563,12 @@ export function createCalendarUI(container, deps) {
     nextState.meta = { ...(nextState.meta || {}), updated_at: new Date().toISOString() };
     const committed = storage.commitStateWithSnapshot(state, nextState, { label, reason });
     if (!committed.ok) {
-      setStatus("err", `用語保存/退避失敗: ${committed.error}`);
+      setStatus("err", `ドラフト保存/退避失敗: ${committed.error}`);
       render();
       return false;
     }
     state = committed.state;
+    jsonTransferText = committed.artifactJson || JSON.stringify(state, null, 2);
     if (typeof onStateChange === "function") onStateChange(state);
     return true;
   }
@@ -610,7 +615,7 @@ export function createCalendarUI(container, deps) {
       glossaryFocusId = check.entry.id;
       glossaryFormOpen = false;
       glossaryDraft = createEmptyGlossaryDraft();
-      setStatus("ok", `用語「${check.entry.term}」を保存しました（世代退避済み）`);
+      setStatus("ok", `用語「${check.entry.term}」をドラフト保存しました。Gitへ反映するには設定・JSONからJSONを保存してください。`);
       render();
     }
   }
@@ -631,18 +636,22 @@ export function createCalendarUI(container, deps) {
       : currentOverrides.filter((x) => x.id !== entryId);
     if (commitGlossaryChange(nextOverrides, "glossary_delete", `glossary_delete:${entryId}`)) {
       if (glossaryFocusId === entryId) glossaryFocusId = null;
-      setStatus("ok", `${entryId} を${isDefault ? "既定一覧から除外" : "カスタム用語を削除"}しました（世代退避済み）`);
+      setStatus("ok", `${entryId} をドラフトで${isDefault ? "除外" : "削除"}しました。Gitへ反映するにはJSONを保存してください。`);
       render();
     }
   }
 
   function restoreDefaultGlossaryEntry(entryId) {
     const currentOverrides = extractGlossaryOverrides(state).filter((x) => x.id !== entryId);
-    if (commitGlossaryChange(currentOverrides, "glossary_restore", `glossary_restore:${entryId}`)) {
+    if (commitGlossaryChange(nextOverridesOr(currentOverrides), "glossary_restore", `glossary_restore:${entryId}`)) {
       glossaryFocusId = entryId;
-      setStatus("ok", `${entryId} を既定定義へ戻しました`);
+      setStatus("ok", `${entryId} を既定定義へ戻しました（ドラフト保存済み）`);
       render();
     }
+  }
+
+  function nextOverridesOr(list) {
+    return list;
   }
 
   function groupDaysByWeek(days) {
@@ -735,15 +744,16 @@ export function createCalendarUI(container, deps) {
       reason: dryRunResult.patch.reason || "UI patch apply",
     });
     if (!committed.ok) {
-      setStatus("err", `保存/退避失敗: ${committed.error}`);
+      setStatus("err", `ドラフト保存/退避失敗: ${committed.error}`);
       render();
       return;
     }
     state = committed.state;
+    jsonTransferText = committed.artifactJson || JSON.stringify(state, null, 2);
     syncYearFromState(state);
     dryRunResult = null;
     confirmL1 = false;
-    setStatus("ok", `パッチ適用完了（退避ID: ${committed.snapshot.id}）`);
+    setStatus("ok", `ドラフト適用完了（退避ID: ${committed.snapshot.id}）。Gitへ反映するにはJSONを保存してください。`);
     if (typeof onStateChange === "function") onStateChange(state);
     render();
   }
@@ -751,20 +761,21 @@ export function createCalendarUI(container, deps) {
   function handleRollback(snapshotId) {
     const res = storage.rollbackToSnapshot(snapshotId, state);
     if (!res.ok) {
-      setStatus("err", `ロールバック失敗: ${res.error}`);
+      setStatus("err", `ドラフト復元失敗: ${res.error}`);
       render();
       return;
     }
     state = res.state;
+    jsonTransferText = JSON.stringify(state, null, 2);
     syncYearFromState(state);
     dryRunResult = null;
-    setStatus("ok", `ロールバック完了: ${res.restored_snapshot.id}`);
+    setStatus("ok", `ドラフト履歴へ復元しました: ${res.restored_snapshot.id}`);
     if (typeof onStateChange === "function") onStateChange(state);
     render();
   }
 
   function handleExportJson() {
-    const res = storage.exportStateJson({ includeSnapshots: true });
+    const res = storage.exportStateJson(state);
     if (!res.ok) {
       setStatus("err", `エクスポート失敗: ${res.error}`);
       render();
@@ -776,29 +787,67 @@ export function createCalendarUI(container, deps) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `calendar_anomaly_${asOfDate}.json`;
+      a.download = `calendar-state_${asOfDate}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
       // Fallback to textarea
     }
-    setStatus("ok", "JSONバックアップを生成しました");
+    setStatus("ok", "Repo反映用 JSON（data/calendar-state.json）を生成しました");
     render();
   }
 
   function applyImportedJsonText(rawText) {
-    const res = storage.importStateJson(rawText, { restoreSnapshots: true });
+    const res = storage.importStateJson(rawText, { restoreSnapshots: false });
     if (!res.ok) {
-      setStatus("err", `インポート失敗: ${res.error}`);
+      setStatus("err", `JSON検証/取込失敗: ${res.error}`);
       render();
       return;
     }
-    state = res.state;
+    const committed = storage.commitStateWithSnapshot(state, res.state, {
+      label: "import_json",
+      reason: "Manual JSON import into draft",
+    });
+    if (!committed.ok) {
+      setStatus("err", `ドラフト保存失敗: ${committed.error}`);
+      render();
+      return;
+    }
+    state = committed.state;
+    jsonTransferText = committed.artifactJson || JSON.stringify(state, null, 2);
     syncYearFromState(state);
     dryRunResult = null;
-    setStatus("ok", `JSON復元完了（${year}年へ同期・引き継ぎ世代: ${res.imported_snapshots}件）`);
+    setStatus("ok", `JSONをドラフトへ取り込みました（${year}年へ同期）。Gitへ反映するにはJSONを保存してください。`);
     if (typeof onStateChange === "function") onStateChange(state);
     render();
+  }
+
+  async function handleDiscardDraftAndReload() {
+    if (typeof storage.discardDraft === "function") storage.discardDraft();
+    if (typeof storage.reloadFromRepo === "function") {
+      const reloaded = await storage.reloadFromRepo();
+      if (reloaded.ok && reloaded.state) {
+        state = reloaded.state;
+        jsonTransferText = JSON.stringify(state, null, 2);
+        syncYearFromState(state);
+        dryRunResult = null;
+        setStatus("ok", "ドラフトを破棄し、GitHub Repo 正データへ戻しました。");
+        if (typeof onStateChange === "function") onStateChange(state);
+        render();
+        return;
+      }
+    }
+    setStatus("ok", "ドラフトを破棄しました。再読み込みして Repo 正データを取得してください。");
+    render();
+  }
+
+  function renderSourceBadge() {
+    const info = typeof storage.getSourceInfo === "function" ? storage.getSourceInfo() : null;
+    if (!info) return "";
+    const src = String(info.source || "repo").toUpperCase();
+    const cls = src === "REPO" ? "badge badge-win" : src === "DRAFT" ? "badge badge-warn" : "badge badge-alert";
+    const rev = info.repoRevision ? `rev: ${info.repoRevision}` : "";
+    return `<span class="${cls}">出典: ${escapeHtml(src)}</span>${rev ? `<span class="ca-sub">${escapeHtml(rev)}</span>` : ""}`;
   }
 
   function render() {
@@ -898,6 +947,7 @@ export function createCalendarUI(container, deps) {
                   ? `${entry.dates[0].slice(5)}〜${entry.dates[entry.dates.length - 1].slice(5)} (${entry.dates.length}日)`
                   : (firstDate ? firstDate.slice(5) : `${month}月ゾーン`);
                 const tags = Array.isArray(it.tags) ? it.tags : [];
+                const matched = resolveItemGlossaryMatch(glossaryList, it);
                 return `
                   <button type="button" class="ca-ev-jump" data-jump-date="${escapeHtml(firstDate)}">
                     <div class="ca-row" style="justify-content:space-between;">
@@ -908,7 +958,8 @@ export function createCalendarUI(container, deps) {
                       </div>
                       <span class="ca-sub">${escapeHtml(rangeText)}</span>
                     </div>
-                    <div class="ca-sub" style="margin-top:3px;">${escapeHtml(it.note || it.reason || it.id || "")}</div>
+                    <div class="ca-ev-body">${escapeHtml(it.note || it.reason || it.id || "")}</div>
+                    ${matched?.watch_point ? `<div class="ca-sub" style="margin-top:4px;">警戒ポイント: ${escapeHtml(matched.watch_point)}</div>` : ""}
                     ${tags.length ? `<div class="ca-tags">${tags.map((t) => `<span class="ca-tag">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
                   </button>
                 `;
@@ -936,7 +987,7 @@ export function createCalendarUI(container, deps) {
         </table>
         ${dryRunResult.requires_l1_confirm ? `<label class="ca-row" style="margin-top:8px;font-size:12px;"><input type="checkbox" id="ca-confirm-l1" ${confirmL1 ? "checked" : ""} /> L1変更を確認して適用</label>` : ""}
         <div class="ca-row" style="margin-top:8px;">
-          <button type="button" class="ca-btn ca-btn-primary" id="ca-apply-patch">スナップショット退避して適用</button>
+          <button type="button" class="ca-btn ca-btn-primary" id="ca-apply-patch">ドラフト退避して適用</button>
         </div>
       ` : "";
 
@@ -952,7 +1003,7 @@ export function createCalendarUI(container, deps) {
         </div>
         ${monthListHtml}
         <div class="ca-card">
-          <div class="ca-title">AIパッチ Dry-Run 適用</div>
+          <div class="ca-title">AIパッチ Dry-Run 適用（ドラフト生成）</div>
           <textarea class="ca-textarea" id="ca-patch-input" placeholder='\`\`\`json ... \`\`\` またはパッチJSON'>${escapeHtml(patchRaw)}</textarea>
           <div class="ca-row" style="margin-top:8px;"><button type="button" class="ca-btn" id="ca-run-dryrun">Dry-Run 検証</button></div>
           <div style="margin-top:10px;">${dryRunHtml}</div>
@@ -994,7 +1045,7 @@ export function createCalendarUI(container, deps) {
             <label class="ca-field">警戒ポイント（watch_point）<input type="text" id="ca-gf-watch" value="${escapeHtml(glossaryDraft.watch_point)}" /></label>
             <label class="ca-field">スキーマ参照（schema_ref）<input type="text" id="ca-gf-ref" value="${escapeHtml(glossaryDraft.schema_ref)}" /></label>
           </div>
-          <div class="ca-row" style="margin-top:10px;"><button type="button" class="ca-btn ca-btn-primary" id="ca-glossary-save">保存（世代退避）</button></div>
+          <div class="ca-row" style="margin-top:10px;"><button type="button" class="ca-btn ca-btn-primary" id="ca-glossary-save">ドラフト保存</button></div>
         </div>
       ` : "";
 
@@ -1015,7 +1066,7 @@ export function createCalendarUI(container, deps) {
             <input type="search" id="ca-glossary-search" value="${escapeHtml(glossaryQuery)}" placeholder="金融政策・NISA・SQ・Dry-Run などで検索" style="flex:1;min-width:180px;" />
             ${glossaryFocusId ? '<button type="button" class="ca-btn" id="ca-glossary-clear">強調解除</button>' : ""}
           </div>
-          <div class="ca-sub" style="margin-bottom:10px;">※売買判断ではなく、流動性・値幅・需給が偏りやすい背景の整理です。追加・編集は state.glossary_overrides に保存されます。</div>
+          <div class="ca-sub" style="margin-bottom:10px;">※売買判断ではなく、流動性・値幅・需給が偏りやすい背景の整理です。変更はローカルドラフトに退避され、GitHub Repo へコミットして確定します。</div>
           ${formHtml}
           ${deletedRestoreHtml}
           ${filtered.length === 0 ? '<div class="ca-sub">該当する用語がありません。</div>' : filtered.map((g) => {
@@ -1034,9 +1085,9 @@ export function createCalendarUI(container, deps) {
                     ${isCustomOverride ? '<span class="badge badge-warn">上書き/追加</span>' : ""}
                   </div>
                 </div>
-                <div style="font-size:12px;margin-bottom:4px;">${escapeHtml(g.summary)}</div>
-                <div style="font-size:12px;margin-bottom:4px;"><strong>警戒理由:</strong> ${escapeHtml(g.alert_reason)}</div>
-                ${g.watch_point ? `<div class="ca-sub">警戒ポイント: ${escapeHtml(g.watch_point)}</div>` : ""}
+                <div class="ca-ev-body" style="margin-bottom:4px;">${escapeHtml(g.summary)}</div>
+                <div class="ca-ev-body" style="margin-bottom:4px;"><strong>警戒理由:</strong> ${escapeHtml(g.alert_reason)}</div>
+                ${g.watch_point ? `<div class="ca-ev-body" style="color:var(--text-secondary);"><strong>警戒ポイント:</strong> ${escapeHtml(g.watch_point)}</div>` : ""}
                 <div class="ca-row" style="justify-content:space-between;margin-top:8px;">
                   <span class="ca-sub">ID: ${escapeHtml(g.id)}${g.schema_ref ? ` / ${escapeHtml(g.schema_ref)}` : ""}</span>
                   <div class="ca-row">
@@ -1055,21 +1106,23 @@ export function createCalendarUI(container, deps) {
       const snapshots = snapRes.ok ? snapRes.snapshots : [];
       tabBodyHtml = `
         <div class="ca-card">
-          <div class="ca-title">JSONファイル取込・バックアップ</div>
+          <div class="ca-title">GitHub Repo 反映用 JSON / ドラフト管理</div>
+          <div class="ca-sub" style="margin-bottom:8px;">正データは GitHub の <code>data/calendar-state.json</code> です。ブラウザの保存領域は未コミットドラフトとオフラインキャッシュのみに使用します。</div>
           <div class="ca-row" style="margin-bottom:8px;">
             <input type="file" id="ca-file-input" accept=".json,application/json" />
-            <button type="button" class="ca-btn" id="ca-export-json">JSONバックアップ保存</button>
-            <button type="button" class="ca-btn ca-btn-danger" id="ca-import-json">テキストから復元</button>
+            <button type="button" class="ca-btn ca-btn-primary" id="ca-export-json">Repo用JSON保存</button>
+            <button type="button" class="ca-btn" id="ca-import-json">テキストをドラフト取込</button>
+            <button type="button" class="ca-btn ca-btn-danger" id="ca-discard-draft">ドラフト破棄（Repo再読込）</button>
           </div>
-          <textarea class="ca-textarea" id="ca-json-transfer" placeholder="バックアップJSONの貼り付け／出力欄">${escapeHtml(jsonTransferText)}</textarea>
+          <textarea class="ca-textarea" id="ca-json-transfer" placeholder="data/calendar-state.json 出力／取込欄">${escapeHtml(jsonTransferText)}</textarea>
         </div>
         <div class="ca-card">
-          <div class="ca-title">世代スナップショット（直前${storage.maxSnapshots}世代）</div>
-          ${snapshots.length === 0 ? '<div class="ca-sub">スナップショットなし</div>' : snapshots.map((s) => `
+          <div class="ca-title">ローカルドラフト履歴（直前${storage.maxSnapshots}件・補助）</div>
+          ${snapshots.length === 0 ? '<div class="ca-sub">ドラフト履歴なし</div>' : snapshots.map((s) => `
             <div class="ca-snap-item">
               <div>
                 <strong>${escapeHtml(s.label)}</strong> <span class="ca-sub">(${escapeHtml(s.id)})</span>
-                <div class="ca-sub">${escapeHtml(s.created_at)}</div>
+                <div class="ca-sub">${escapeHtml(s.created_at)}${s.base_revision ? ` / base: ${escapeHtml(s.base_revision)}` : ""}</div>
               </div>
               <button type="button" class="ca-btn" data-rollback-id="${escapeHtml(s.id)}">復元</button>
             </div>
@@ -1088,9 +1141,12 @@ export function createCalendarUI(container, deps) {
             <button type="button" class="ca-tab ${activeTab === "glossary" ? "is-active" : ""}" data-tab="glossary">用語・定義</button>
             <button type="button" class="ca-tab ${activeTab === "settings" ? "is-active" : ""}" data-tab="settings">設定・JSON</button>
           </div>
-          <div class="ca-row">
-            <label class="ca-sub">基準日: <input type="date" id="ca-as-of" value="${escapeHtml(asOfDate)}" /></label>
-            <label class="ca-sub"><input type="checkbox" id="ca-inc-exp" ${includeExpired ? "checked" : ""} /> 期限切れ表示</label>
+          <div class="ca-row" style="justify-content:space-between;">
+            <div class="ca-row">
+              <label class="ca-sub">基準日: <input type="date" id="ca-as-of" value="${escapeHtml(asOfDate)}" /></label>
+              <label class="ca-sub"><input type="checkbox" id="ca-inc-exp" ${includeExpired ? "checked" : ""} /> 期限切れ表示</label>
+            </div>
+            <div class="ca-row">${renderSourceBadge()}</div>
           </div>
           ${bannerHtml ? `<div style="margin-top:8px;">${bannerHtml}</div>` : ""}
         </div>
@@ -1169,6 +1225,7 @@ export function createCalendarUI(container, deps) {
     container.querySelector("#ca-export-json")?.addEventListener("click", handleExportJson);
     container.querySelector("#ca-json-transfer")?.addEventListener("input", (e) => { jsonTransferText = e.target.value; });
     container.querySelector("#ca-import-json")?.addEventListener("click", () => applyImportedJsonText(jsonTransferText));
+    container.querySelector("#ca-discard-draft")?.addEventListener("click", handleDiscardDraftAndReload);
     container.querySelector("#ca-file-input")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1182,6 +1239,9 @@ export function createCalendarUI(container, deps) {
 
   return {
     render,
+    setStatus(type, message) {
+      setStatus(type, message);
+    },
     getState: () => deepClone(state),
     setState(nextState, opts = {}) {
       state = deepClone(nextState);
