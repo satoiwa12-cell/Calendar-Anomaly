@@ -4,11 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "data/**"
-      - "src/anomaly_cal/**"
-      - "web/**"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
@@ -27,35 +22,53 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Guard required web modules and SSOT
+        run: |
+          set -euo pipefail
+          test -s web/index.html
+          test -s web/engine.js
+          test -s web/glossary.js
+          test -s web/repo_client.js
+          test -s web/ui.js
+          test -s data/calendar-state.json
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Build read-only Pages artifact
+      - name: Build site bundle
         run: |
-          PYTHONPATH=src python - <<'EOF'
-          import json, pathlib, shutil
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
-          from anomaly_cal.engine import build_bundle
+          set -euo pipefail
+          mkdir -p site
+          cp -r web/* site/
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
 
-          state = json.loads(pathlib.Path("data/state.json").read_text(encoding="utf-8"))
-          glossary = json.loads(pathlib.Path("data/glossary.json").read_text(encoding="utf-8"))
-          as_of = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
-          commit = pathlib.Path(".git/HEAD").read_text(encoding="utf-8").strip() if pathlib.Path(".git/HEAD").exists() else "HEAD"
+          src_path = Path("data/calendar-state.json")
+          state = json.loads(src_path.read_text(encoding="utf-8"))
 
-          bundle = build_bundle(state, glossary, as_of_date=as_of, source_commit=commit)
+          glossary_path = Path("data/glossary.json")
+          glossary = json.loads(glossary_path.read_text(encoding="utf-8")) if glossary_path.exists() else []
 
-          out = pathlib.Path("site")
-          if out.exists():
-              shutil.rmtree(out)
-          shutil.copytree("web", out)
-          (out / "state.bundle.json").write_text(
-              json.dumps(bundle, indent=2, ensure_ascii=False) + "\n",
+          bundle = {
+              "schema_version": state.get("schema_version", "2.1.0"),
+              "mode": state.get("mode", "alert_only"),
+              "meta": state.get("meta", {}),
+              "disabled_ids": state.get("disabled_ids", []),
+              "glossary_overrides": state.get("glossary_overrides", []),
+              "l1_base": state.get("l1_base", []),
+              "l2_calendar": state.get("l2_calendar", []),
+              "l3_overlays": state.get("l3_overlays", []),
+              "glossary": glossary,
+          }
+
+          Path("site/state.bundle.json").write_text(
+              json.dumps(bundle, ensure_ascii=False, indent=2),
               encoding="utf-8",
           )
-          EOF
+          PY
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
