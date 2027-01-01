@@ -187,7 +187,16 @@ export function createRepoClient(options = {}) {
 
   function discardDraft() {
     if (storage) storage.removeItem(REPO_KEYS.DRAFT);
-    sourceInfo = { ...sourceInfo, source: "repo", hasStaleDraft: false, draftSavedAt: null };
+    sourceInfo = {
+      ...sourceInfo,
+      source: cacheOrRepoSource(),
+      hasStaleDraft: false,
+      draftSavedAt: null,
+    };
+  }
+
+  function cacheOrRepoSource() {
+    return sourceInfo.repoRevision ? "repo" : "cache";
   }
 
   function listSnapshots() {
@@ -211,7 +220,9 @@ export function createRepoClient(options = {}) {
   }
 
   function exportStateJson(stateOrOpts) {
-    const stateObj = stateOrOpts && stateOrOpts.l1_base ? stateOrOpts : loadDraftRecord()?.state || loadCache()?.state;
+    const stateObj = stateOrOpts && Array.isArray(stateOrOpts.l1_base)
+      ? stateOrOpts
+      : loadDraftRecord()?.state || loadCache()?.state;
     if (!stateObj) return { ok: false, error: "no state available" };
     return { ok: true, json: JSON.stringify(stateObj, null, 2) };
   }
@@ -229,4 +240,3 @@ export function createRepoClient(options = {}) {
     exportStateJson,
   };
 }
-
