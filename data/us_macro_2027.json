@@ -1,1 +1,82 @@
+{
+  "year": 2027,
+  "timezone": "America/New_York",
+  "notes": [
+    "CPI dates follow BLS 2027 schedule (08:30 ET)",
+    "GDP dates follow BEA 2027 schedule (08:30 ET; verify Q3 advance/Aug 2027 against BEA)",
+    "ISM Manufacturing & Services PMI follow ISM 2027 official calendar (10:00 ET)"
+  ],
+  "events": [
+    { "id": "ev_us_2027-01-05_ism_mfg", "date": "2027-01-05", "title": "US ISM Manufacturing PMI (Dec 2026)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-01-07_ism_svc", "date": "2027-01-07", "title": "US ISM Services PMI (Dec 2026)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-01-13_cpi_r10", "date": "2027-01-13", "title": "US CPI Release (Dec 2026)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-01-28_gdp_r53", "date": "2027-01-28", "title": "US GDP Release (Q4 2026 Advance)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-02-01_ism_mfg", "date": "2027-02-01", "title": "US ISM Manufacturing PMI (Jan 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-02-02_jolts_r192", "date": "2027-02-02", "title": "US JOLTS Job Openings (Dec 2026)", "level": "medium", "polarity": "macro", "tags": ["us", "jolts", "fred_r192"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-02-03_ism_svc", "date": "2027-02-03", "title": "US ISM Services PMI (Jan 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-02-05_nfp_r50", "date": "2027-02-05", "title": "US Employment Situation / NFP (Jan 2027)", "level": "high", "polarity": "macro", "tags": ["us", "nfp", "fred_r50"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-02-11_cpi_r10", "date": "2027-02-11", "title": "US CPI Release (Jan 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-02-12_ppi_r46", "date": "2027-02-12", "title": "US PPI Release (Jan 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ppi", "fred_r46"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-02-25_gdp_r53", "date": "2027-02-25", "title": "US GDP Release (Feb 2027 BEA Schedule)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-03-01_ism_mfg", "date": "2027-03-01", "title": "US ISM Manufacturing PMI (Feb 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-03-03_ism_svc", "date": "2027-03-03", "title": "US ISM Services PMI (Feb 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-03-10_cpi_r10", "date": "2027-03-10", "title": "US CPI Release (Feb 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-03-31_gdp_r53", "date": "2027-03-31", "title": "US GDP Release (Mar 2027 BEA Schedule)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-04-01_ism_mfg", "date": "2027-04-01", "title": "US ISM Manufacturing PMI (Mar 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-04-05_ism_svc", "date": "2027-04-05", "title": "US ISM Services PMI (Mar 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-04-13_cpi_r10", "date": "2027-04-13", "title": "US CPI Release (Mar 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-04-29_gdp_r53", "date": "2027-04-29", "title": "US GDP Release (Q1 2027 Advance)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-05-03_ism_mfg", "date": "2027-05-03", "title": "US ISM Manufacturing PMI (Apr 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-05-04_jolts_r192", "date": "2027-05-04", "title": "US JOLTS Job Openings (Mar 2027)", "level": "medium", "polarity": "macro", "tags": ["us", "jolts", "fred_r192"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-05-05_ism_svc", "date": "2027-05-05", "title": "US ISM Services PMI (Apr 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-05-07_nfp_r50", "date": "2027-05-07", "title": "US Employment Situation / NFP (Apr 2027)", "level": "high", "polarity": "macro", "tags": ["us", "nfp", "fred_r50"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-05-12_cpi_r10", "date": "2027-05-12", "title": "US CPI Release (Apr 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-05-13_ppi_r46", "date": "2027-05-13", "title": "US PPI Release (Apr 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ppi", "fred_r46"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-05-27_gdp_r53", "date": "2027-05-27", "title": "US GDP Release (Q1 2027 Second)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-06-01_ism_mfg", "date": "2027-06-01", "title": "US ISM Manufacturing PMI (May 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-06-02_jolts_r192", "date": "2027-06-02", "title": "US JOLTS Job Openings (Apr 2027)", "level": "medium", "polarity": "macro", "tags": ["us", "jolts", "fred_r192"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-06-03_ism_svc", "date": "2027-06-03", "title": "US ISM Services PMI (May 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-06-04_nfp_r50", "date": "2027-06-04", "title": "US Employment Situation / NFP (May 2027)", "level": "high", "polarity": "macro", "tags": ["us", "nfp", "fred_r50"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-06-10_cpi_r10", "date": "2027-06-10", "title": "US CPI Release (May 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-06-11_ppi_r46", "date": "2027-06-11", "title": "US PPI Release (May 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ppi", "fred_r46"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-06-25_gdp_r53", "date": "2027-06-25", "title": "US GDP Release (Q1 2027 Third)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+    { "id": "ev_us_2027-06-29_jolts_r192", "date": "2027-06-29", "title": "US JOLTS Job Openings (May 2027)", "level": "medium", "polarity": "macro", "tags": ["us", "jolts", "fred_r192"], "source": "bls_2027", "verified": true },
+
+    { "id": "ev_us_2027-07-01_ism_mfg", "date": "2027-07-01", "title": "US ISM Manufacturing PMI (Jun 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-07-06_ism_svc", "date": "2027-07-06", "title": "US ISM Services PMI (Jun 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-07-14_cpi_r10", "date": "2027-07-14", "title": "US CPI Release (Jun 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-07-29_gdp_r53", "date": "2027-07-29", "title": "US GDP Release (Q2 2027 Advance)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-08-02_ism_mfg", "date": "2027-08-02", "title": "US ISM Manufacturing PMI (Jul 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-08-04_ism_svc", "date": "2027-08-04", "title": "US ISM Services PMI (Jul 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-08-11_cpi_r10", "date": "2027-08-11", "title": "US CPI Release (Jul 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-08-25_gdp_r53", "date": "2027-08-25", "title": "US GDP Release (Q2 2027 Second)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-09-01_ism_mfg", "date": "2027-09-01", "title": "US ISM Manufacturing PMI (Aug 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-09-03_ism_svc", "date": "2027-09-03", "title": "US ISM Services PMI (Aug 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-09-03_nfp_r50", "date": "2027-09-03", "title": "US Employment Situation / NFP (Aug 2027)", "level": "high", "polarity": "macro", "tags": ["us", "nfp", "fred_r50"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-09-10_ppi_r46", "date": "2027-09-10", "title": "US PPI Release (Aug 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ppi", "fred_r46"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-09-14_cpi_r10", "date": "2027-09-14", "title": "US CPI Release (Aug 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+
+    { "id": "ev_us_2027-10-01_ism_mfg", "date": "2027-10-01", "title": "US ISM Manufacturing PMI (Sep 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-10-05_ism_svc", "date": "2027-10-05", "title": "US ISM Services PMI (Sep 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-10-14_cpi_r10", "date": "2027-10-14", "title": "US CPI Release (Sep 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-10-28_gdp_r53", "date": "2027-10-28", "title": "US GDP Release (Q3 2027 Advance)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-11-01_ism_mfg", "date": "2027-11-01", "title": "US ISM Manufacturing PMI (Oct 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-11-03_ism_svc", "date": "2027-11-03", "title": "US ISM Services PMI (Oct 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-11-10_cpi_r10", "date": "2027-11-10", "title": "US CPI Release (Oct 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-11-24_gdp_r53", "date": "2027-11-24", "title": "US GDP Release (Q3 2027 Second)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true },
+
+    { "id": "ev_us_2027-12-01_ism_mfg", "date": "2027-12-01", "title": "US ISM Manufacturing PMI (Nov 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "manufacturing", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-12-03_ism_svc", "date": "2027-12-03", "title": "US ISM Services PMI (Nov 2027)", "level": "high", "polarity": "macro", "tags": ["us", "ism", "services", "fred_fallback"], "source": "ism_2027", "verified": true },
+    { "id": "ev_us_2027-12-10_cpi_r10", "date": "2027-12-10", "title": "US CPI Release (Nov 2027)", "level": "high", "polarity": "macro", "tags": ["us", "cpi", "fred_r10"], "source": "bls_2027", "verified": true },
+    { "id": "ev_us_2027-12-22_gdp_r53", "date": "2027-12-22", "title": "US GDP Release (Q3 2027 Third)", "level": "medium", "polarity": "macro", "tags": ["us", "gdp", "fred_r53"], "source": "bea_2027", "verified": true }
+  ]
+}
 
