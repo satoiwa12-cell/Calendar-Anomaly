@@ -26,6 +26,8 @@
       throw new Error(loaded.error);
     }
 
+    let uiRef = null;
+
     const storageAdapter = {
       maxSnapshots: repo.maxSnapshots,
       getSourceInfo: repo.getSourceInfo,
@@ -33,7 +35,17 @@
       commitStateWithSnapshot: repo.commitStateWithSnapshot,
       rollbackToSnapshot: repo.rollbackToSnapshot,
       discardDraft: repo.discardDraft,
-      exportStateJson: (opts) => repo.exportStateJson(ui?.getState ? ui.getState() : opts),
+      async reloadFromRepo() {
+        const res = await repo.loadInitial({ acceptMatchingDraft: false });
+        if (!res.ok || !res.state) {
+          return { ok: false, error: res.error || "Repo reload failed" };
+        }
+        return { ok: true, state: res.state, warning: res.warning || null };
+      },
+      exportStateJson(opts) {
+        const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
+        return repo.exportStateJson(current || opts);
+      },
       importStateJson(rawText) {
         try {
           const parsed = JSON.parse(rawText);
@@ -47,7 +59,7 @@
       },
     };
 
-    const ui = createCalendarUI(appEl, {
+    uiRef = createCalendarUI(appEl, {
       buildMonthView,
       validatePatch,
       applyPatch,
@@ -58,9 +70,9 @@
       glossary: GlossaryMod,
     });
 
-    if (loaded.warning && ui?.setStatus) {
-      ui.setStatus("warn", loaded.warning);
-      ui.render();
+    if (loaded.warning && typeof uiRef.setStatus === "function") {
+      uiRef.setStatus("warn", loaded.warning);
+      uiRef.render();
     }
   </script>
 </body>
