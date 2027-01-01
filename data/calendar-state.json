@@ -77,7 +77,7 @@
       "id": "L1-07-DIV",
       "month": 7,
       "week_zone": "W4_CLOSE_DIV",
-      "polarity": "INFO",
+      "polarity": "MINUS",
       "level": "INFO",
       "tags": ["ETF分配金"],
       "note": "7月ETF・投信決算および分配落ち需給。市場価格とNAV乖離や再投資時間帯を確認。"
