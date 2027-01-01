@@ -13,16 +13,16 @@ export const GlossaryMod = (() => {
   }
 
   const DEFAULT_GLOSSARY = Object.freeze([
-    { id: "layer_l1_base", term: "L1（l1_base：基礎暦・恒常季節性）", aliases: ["L1", "l1_base", "基礎暦", "恒常季節性"], category: "layer_reference", category_label: "レイヤ・警戒度リファレンス", default_level_hint: "WARN", summary: "年をまたいで繰り返す需給・季節性のベースライン。", alert_reason: "誤上書きや削除で全年カレンダーの環境認識が歪むため。", watch_point: "L1変更時は単年イベント（L2/L3）との切り分けを確認。", schema_ref: "l1_base", updated_at: GLOSSARY_DATE },
-    { id: "layer_l2_calendar", term: "L2（l2_calendar：年次確定暦・定例イベント）", aliases: ["L2", "l2_calendar", "年次確定暦"], category: "layer_reference", category_label: "レイヤ・警戒度リファレンス", default_level_hint: "WARN", summary: "当該年の確定日程やウィンドウを持つイベント。", alert_reason: "日程ズレや欠落で前後ウィンドウの警戒帯ごと抜けるため。", watch_point: "前年データの持ち越しや祝日ズレを点検。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
-    { id: "layer_l3_overlays", term: "L3（l3_overlays：一時オーバーレイ・突発要因）", aliases: ["L3", "l3_overlays", "オーバーレイ"], category: "layer_reference", category_label: "レイヤ・警戒度リファレンス", default_level_hint: "INFO", summary: "期間限定で差し込む追加警戒レイヤ。", alert_reason: "期限切れ残存で判断が鈍るため。", watch_point: "expires_on を必須とし、終了後は DISABLE を使う。", schema_ref: "l3_overlays", updated_at: GLOSSARY_DATE },
+    { id: "layer_l1_base", term: "L1（l1_base：基礎暦・恒常季節性）", aliases: ["L1", "l1_base", "基礎暦", "恒常季節性", "requires_l1_confirm"], category: "layer_reference", category_label: "レイヤ・警戒度リファレンス", default_level_hint: "WARN", summary: "年をまたいで繰り返す需給・季節性のベースライン。", alert_reason: "誤上書きや削除で全年カレンダーの環境認識が歪むため。", watch_point: "L1変更時は単年イベント（L2/L3）との切り分けを確認。", schema_ref: "l1_base", updated_at: GLOSSARY_DATE },
+    { id: "layer_l2_calendar", term: "L2（l2_calendar：年次確定暦・定例イベント）", aliases: ["L2", "l2_calendar", "年次確定暦", "anchor_date"], category: "layer_reference", category_label: "レイヤ・警戒度リファレンス", default_level_hint: "WARN", summary: "当該年の確定日程やウィンドウを持つイベント。", alert_reason: "日程ズレや欠落で前後ウィンドウの警戒帯ごと抜けるため。", watch_point: "前年データの持ち越しや祝日ズレを点検。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
+    { id: "layer_l3_overlays", term: "L3（l3_overlays：一時オーバーレイ・突発要因）", aliases: ["L3", "l3_overlays", "オーバーレイ", "expires_on"], category: "layer_reference", category_label: "レイヤ・警戒度リファレンス", default_level_hint: "INFO", summary: "期間限定で差し込む追加警戒レイヤ。", alert_reason: "期限切れ残存で判断が鈍るため。", watch_point: "expires_on を必須とし、終了後は DISABLE を使う。", schema_ref: "l3_overlays", updated_at: GLOSSARY_DATE },
     { id: "fomc", term: "FOMC（米連邦公開市場委員会）", aliases: ["FOMC", "FRB", "ドットチャート"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "FRBが政策金利や経済見通しを決定する会合。", alert_reason: "ドル円・米金利・先物の急変動リスクが高いため。", watch_point: "夏時間/冬時間のJST変換と持ち越しギャップを確認。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
     { id: "boj", term: "日銀金融政策決定会合（BOJ）", aliases: ["BOJ", "日銀", "展望レポート"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "日銀が政策金利や国債買入方針を決定する会合。", alert_reason: "国内金利と為替が急変し指数間乖離が起きやすいため。", watch_point: "発表時間帯の確定前発注とETF乖離に注意。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
-    { id: "cpi", term: "米CPI（消費者物価指数）", aliases: ["CPI", "消費者物価指数", "fred_r10"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "米国のインフレ動向を示す重要指標。", alert_reason: "予想乖離で金利観測が急変するため。", watch_point: "ヘッドラインとコアのねじれ、初期スパイク剥落に注意。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
-    { id: "nfp", term: "雇用統計（NFP）", aliases: ["NFP", "雇用統計", "fred_r50"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "米国の非農業部門雇用者数・賃金・失業率。", alert_reason: "月初帯の相場基調と巻き戻しを招きやすいため。", watch_point: "平均時給の改定と週末前の持ち高調整に注意。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
+    { id: "cpi", term: "米CPI（消費者物価指数）", aliases: ["CPI", "消費者物価指数", "fred_r10", "W2_SQ_CPI"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "米国のインフレ動向を示す重要指標。", alert_reason: "予想乖離で金利観測が急変するため。", watch_point: "ヘッドラインとコアのねじれ、初期スパイク剥落に注意。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
+    { id: "nfp", term: "雇用統計（NFP）", aliases: ["NFP", "雇用統計", "fred_r50", "W1_OPEN_NFP"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "米国の非農業部門雇用者数・賃金・失業率。", alert_reason: "月初帯の相場基調と巻き戻しを招きやすいため。", watch_point: "平均時給の改定と週末前の持ち高調整に注意。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
     { id: "ism", term: "ISM景況指数（製造業・非製造業）", aliases: ["ISM", "PMI", "fred_fallback"], category: "macro_policy", category_label: "マクロ指標・金融政策 (L2)", default_level_hint: "ALERT", summary: "静的マスタで補完する米景況感指標。", alert_reason: "50割れや新規受注・価格項目の急変で振れるため。", watch_point: "製造業・サービス業の連続性を確認。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
     { id: "sq", term: "SQ（特別清算指数）", aliases: ["SQ", "特別清算指数", "メジャーSQ", "major_sq"], category: "derivatives_structure", category_label: "先物・オプション・市場構造", default_level_hint: "ALERT", summary: "先物・オプション決済基準価格の算出日。", alert_reason: "裁定解消や精算フローで値幅が出やすいため。", watch_point: "SQ通過後の需給剥落と出来高減に注意。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
-    { id: "ex_div", term: "配当権利付最終日・権利落ち日（ex-div）", aliases: ["権利落ち", "権利付き最終日", "dividend", "rights"], category: "flow_seasonality", category_label: "需給・季節性・商品 (L1/L2)", default_level_hint: "WARN", summary: "配当権利確定最終日と翌営業日。", alert_reason: "理論値下落で指数・先物スプレッドにズレが出るため。", watch_point: "見かけの下落率と実質トレンドを混同しない。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
+    { id: "ex_div", term: "配当権利付最終日・権利落ち日（ex-div）", aliases: ["権利落ち", "権利付き最終日", "dividend", "rights", "DIVEX", "期末需給", "中間需給"], category: "flow_seasonality", category_label: "需給・季節性・商品 (L1/L2)", default_level_hint: "WARN", summary: "配当権利確定最終日と翌営業日。", alert_reason: "理論値下落で指数・先物スプレッドにズレが出るため。", watch_point: "見かけの下落率と実質トレンドを混同しない。", schema_ref: "l2_calendar", updated_at: GLOSSARY_DATE },
   ]);
 
   function normalizeStringArray(arr) {
@@ -125,7 +125,32 @@ export const GlossaryMod = (() => {
     return best;
   }
 
-  return { DEFAULT_GLOSSARY, normalizeGlossaryEntry, validateGlossaryEntry, extractGlossaryOverrides, mergeGlossary, upsertGlossaryOverride, findGlossaryMatch };
+  function findGlossaryMatches(glossaryItems, text) {
+    const src = String(text || "").toLowerCase();
+    if (!src) return [];
+    const out = [];
+    for (const g of glossaryItems || DEFAULT_GLOSSARY) {
+      if (!g || g.deleted) continue;
+      const candidates = [g.term, ...(g.aliases || [])];
+      const hit = candidates.some((alias) => {
+        const a = String(alias || "").trim().toLowerCase();
+        return a.length >= 2 && src.includes(a);
+      });
+      if (hit) out.push(g);
+    }
+    return out;
+  }
+
+  return {
+    DEFAULT_GLOSSARY,
+    normalizeGlossaryEntry,
+    validateGlossaryEntry,
+    extractGlossaryOverrides,
+    mergeGlossary,
+    upsertGlossaryOverride,
+    findGlossaryMatch,
+    findGlossaryMatches,
+  };
 })();
 
 export const CoreMod = (() => {
@@ -236,6 +261,23 @@ export const CoreMod = (() => {
       if (!Array.isArray(state[key])) errors.push(`${key} must be an array`);
     }
     if (state.disabled_ids !== undefined && !Array.isArray(state.disabled_ids)) errors.push("disabled_ids must be an array");
+    if (state.glossary_overrides !== undefined) {
+      if (!Array.isArray(state.glossary_overrides)) {
+        errors.push("glossary_overrides must be an array");
+      } else {
+        state.glossary_overrides.forEach((ov, idx) => {
+          if (!ov || typeof ov !== "object") {
+            errors.push(`glossary_overrides[${idx}]: must be an object`);
+            return;
+          }
+          if (!ov.id || typeof ov.id !== "string" || !ov.id.trim()) errors.push(`glossary_overrides[${idx}]: missing id`);
+          if (!ov.deleted && (!ov.term || typeof ov.term !== "string" || !ov.term.trim())) {
+            errors.push(`glossary_overrides[${idx}]: term required when not deleted`);
+          }
+        });
+      }
+    }
+
     const seen = new Set();
     for (const key of ["l1_base", "l2_calendar", "l3_overlays"]) {
       for (const item of state[key] || []) {
@@ -254,9 +296,10 @@ export const CoreMod = (() => {
 
   function validatePatch(patch, state) {
     const errors = [];
-    if (!patch || typeof patch !== "object") return { ok: false, errors: ["patch must be an object"] };
+    const warnings = [];
+    if (!patch || typeof patch !== "object") return { ok: false, errors: ["patch must be an object"], warnings };
     if (!Array.isArray(patch.operations) || patch.operations.length === 0) {
-      return { ok: false, errors: ["operations must be a non-empty array"] };
+      return { ok: false, errors: ["operations must be a non-empty array"], warnings };
     }
     const index = indexStateItems(state);
     patch.operations.forEach((opItem, idx) => {
@@ -264,7 +307,13 @@ export const CoreMod = (() => {
       if (!PATCH_OPS.includes(op)) errors.push(`op[${idx}]: invalid op ${op}`);
       if (!LAYERS.includes(layer)) errors.push(`op[${idx}]: invalid layer ${layer}`);
       if (!reason || typeof reason !== "string" || !reason.trim()) errors.push(`op[${idx}]: reason required`);
-      if ((op === "MODIFY" || op === "DISABLE") && !target_id) errors.push(`op[${idx}]: target_id required for ${op}`);
+      if (op === "MODIFY" || op === "DISABLE") {
+        if (!target_id) errors.push(`op[${idx}]: target_id required for ${op}`);
+        else if (!index.has(target_id)) warnings.push(`op[${idx}]: target_id not found (${target_id})`);
+        else if (index.get(target_id).layer !== layer) {
+          warnings.push(`op[${idx}]: layer mismatch for ${target_id} (actual ${index.get(target_id).layer})`);
+        }
+      }
       if (op === "ADD") {
         if (!data?.id) errors.push(`op[${idx}]: ADD requires data.id`);
         else if (index.has(data.id)) errors.push(`op[${idx}]: duplicate id ${data.id}`);
@@ -272,8 +321,14 @@ export const CoreMod = (() => {
           errors.push(`op[${idx}]: L3 ADD requires valid expires_on (YYYY-MM-DD)`);
         }
       }
+      const cand = data || {};
+      if (cand.polarity && !POLARITIES.includes(cand.polarity)) errors.push(`op[${idx}]: invalid polarity ${cand.polarity}`);
+      if (cand.level && !LEVELS.includes(cand.level)) errors.push(`op[${idx}]: invalid level ${cand.level}`);
+      if (cand.week_zone && !WEEK_ZONES.includes(cand.week_zone)) errors.push(`op[${idx}]: invalid week_zone ${cand.week_zone}`);
+      if (cand.date && !parseIsoDateUtc(cand.date)) errors.push(`op[${idx}]: invalid date ${cand.date}`);
+      if (cand.expires_on && !parseIsoDateUtc(cand.expires_on)) errors.push(`op[${idx}]: invalid expires_on ${cand.expires_on}`);
     });
-    return { ok: errors.length === 0, errors };
+    return { ok: errors.length === 0, errors, warnings };
   }
 
   function layerArrayKey(layer) {
@@ -339,6 +394,7 @@ export const CoreMod = (() => {
     }
 
     const days = [];
+    const warnings = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const dow = new Date(year, month - 1, d).getDay();
@@ -365,7 +421,11 @@ export const CoreMod = (() => {
 
       days.push({ date: dateStr, day: d, dow, week_key: wk, week_zone: weekZone, max_level: maxLevel(items.map((i) => i.level)), polarities: [...new Set(items.map((i) => i.polarity).filter(Boolean))], items, is_today: asOfDate === dateStr });
     }
-    return { year, month, days };
+    if (asOfDate) {
+      const expiredCount = (state.l3_overlays || []).filter((x) => x.action !== "DISABLE" && isExpired(x, asOfDate)).length;
+      if (expiredCount > 0) warnings.push(`expired L3 overlays excluded: ${expiredCount}`);
+    }
+    return { year, month, days, warnings };
   }
 
   return { POLARITIES, LEVELS, WEEK_ZONES, PATCH_OPS, LAYERS, deepClone, maxLevel, indexStateItems, validateState, validatePatch, applyPatch, buildMonthView };
@@ -392,13 +452,16 @@ export const PatchIOMod = (() => {
       const op = opItem?.op, layer = opItem?.layer;
       const targetId = opItem?.target_id || opItem?.data?.id || "-";
       const requiresL1Confirm = layer === "L1" && op !== "ADD";
-      let willSkip = false, skipReason = "";
+      let targetExists = true, layerMismatch = false, willSkip = false, skipReason = "";
       if (op === "MODIFY" || op === "DISABLE") {
-        if (!opItem?.target_id || !index.has(opItem.target_id)) { willSkip = true; skipReason = "target_id not found"; }
+        const hit = opItem?.target_id ? index.get(opItem.target_id) : null;
+        targetExists = Boolean(hit);
+        layerMismatch = Boolean(hit && hit.layer !== layer);
+        if (!targetExists) { willSkip = true; skipReason = "target_id not found"; }
       } else if (op === "ADD" && opItem?.data?.id && index.has(opItem.data.id)) {
         willSkip = true; skipReason = "duplicate id";
       }
-      return { index: idx, op, layer, target_id: targetId, requires_l1_confirm: requiresL1Confirm, will_skip: willSkip, skip_reason: skipReason, summary_data: opItem?.data || {} };
+      return { index: idx, op, layer, target_id: targetId, reason: opItem?.reason || "", target_exists: targetExists, layer_mismatch: layerMismatch, requires_l1_confirm: requiresL1Confirm, will_skip: willSkip, skip_reason: skipReason, summary_data: opItem?.data || {} };
     });
     return { validation, rows };
   }
@@ -520,9 +583,15 @@ export const StorageMod = (() => {
       return saved.ok ? { ok: true, state: saved.state, imported_snapshots: importedSnapshots } : saved;
     }
 
-    return { maxSnapshots, loadState, saveState, listSnapshots, saveSnapshot, commitStateWithSnapshot, rollbackToSnapshot, exportStateJson, importStateJson };
+    function clearAll(opts = {}) {
+      storage.removeItem(STORAGE_KEYS.STATE);
+      storage.removeItem(STORAGE_KEYS.META);
+      if (opts.includeSnapshots) storage.removeItem(STORAGE_KEYS.SNAPSHOTS);
+      return { ok: true };
+    }
+
+    return { maxSnapshots, loadState, saveState, listSnapshots, saveSnapshot, commitStateWithSnapshot, rollbackToSnapshot, exportStateJson, importStateJson, clearAll };
   }
 
   return { STORAGE_KEYS, MAX_SNAPSHOTS, createStorageClient };
 })();
-
