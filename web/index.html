@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>STEP2</title>
+  <title>STEP3</title>
 </head>
 <body style="background:#0b101b;color:#f1f5f9;font-family:monospace;padding:16px;">
-  <pre id="log">STEP2_HTML_OK</pre>
+  <pre id="log">STEP3_HTML_OK</pre>
+  <div id="app"></div>
   <script type="module">
     const logEl = document.getElementById("log");
+    const appEl = document.getElementById("app");
     const say = (m) => { logEl.textContent += "\n" + m; };
 
     try {
@@ -17,30 +19,53 @@
       const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
       const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
       const { createCalendarUI } = await import("./ui.js");
-      say("IMPORTS_OK");
 
       const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
-      say("FETCH: " + repoUrl);
-      const res = await fetch(repoUrl, { cache: "no-store" });
-      say("FETCH_STATUS: " + res.status);
-      const raw = await res.json();
-      say("JSON_KEYS: " + Object.keys(raw || {}).join(","));
-
-      const norm = normalizeIncomingState(raw);
-      say("NORM_OK: l1=" + norm.l1_base.length + " l2=" + norm.l2_calendar.length + " l3=" + norm.l3_overlays.length);
-
-      const v = CoreMod.validateState(norm);
-      say("VALIDATE: " + JSON.stringify(v));
-
       const repo = createRepoClient({
         repoUrl,
         validateState: CoreMod.validateState,
         deepClone: CoreMod.deepClone,
       });
       const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-      say("LOAD_INITIAL: ok=" + loaded?.ok + " err=" + (loaded?.error || "none"));
+      say("LOADED_OK");
+
+      const storageAdapter = {
+        maxSnapshots: repo.maxSnapshots,
+        getSourceInfo: repo.getSourceInfo,
+        listSnapshots: repo.listSnapshots,
+        commitStateWithSnapshot: repo.commitStateWithSnapshot,
+        rollbackToSnapshot: repo.rollbackToSnapshot,
+        discardDraft: repo.discardDraft,
+        reloadFromRepo: async () => {
+          const res = await repo.loadInitial({ acceptMatchingDraft: false });
+          return res.ok ? { ok: true, state: res.state, warning: res.warning || null } : { ok: false, error: res?.error || "reload failed" };
+        },
+        exportStateJson: (stateOrOpts) => repo.exportStateJson(stateOrOpts),
+        importStateJson: (rawText) => {
+          const parsed = JSON.parse(rawText);
+          const candidate = normalizeIncomingState(parsed);
+          const v = CoreMod.validateState(candidate);
+          return v.ok ? { ok: true, state: candidate, imported_snapshots: 0 } : { ok: false, error: (v.errors || []).join(", ") };
+        },
+      };
+
+      const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
+      say("BEFORE_UI");
+
+      const uiRef = createCalendarUI(appEl, {
+        buildMonthView: CoreMod.buildMonthView,
+        validatePatch: CoreMod.validatePatch,
+        applyPatch: CoreMod.applyPatch,
+        extractAndParsePatch,
+        buildDiffPreview,
+        storage: storageAdapter,
+        initialState: loaded.state,
+        glossary: glossaryConfig,
+      });
+
+      say("AFTER_UI: " + Boolean(uiRef));
     } catch (e) {
-      say("ERR: " + (e?.stack || e?.message || String(e)));
+      say("UI_ERR: " + (e?.stack || e?.message || String(e)));
     }
   </script>
 </body>
