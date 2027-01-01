@@ -1,5 +1,5 @@
-// repo_client.js
-import { deepClone, validateState } from "./core.js";
+// web/repo_client.js
+import { CoreMod } from "./engine.js";
 
 export const REPO_KEYS = Object.freeze({
   CACHE: "calendar_anomaly.repo_cache.v1",
@@ -8,6 +8,18 @@ export const REPO_KEYS = Object.freeze({
 });
 
 export const MAX_DRAFT_HISTORY = 10;
+
+function fallbackDeepClone(value) {
+  if (typeof CoreMod?.deepClone === "function") {
+    return CoreMod.deepClone(value);
+  }
+  if (typeof structuredClone === "function") {
+    try {
+      return structuredClone(value);
+    } catch {}
+  }
+  return JSON.parse(JSON.stringify(value));
+}
 
 function getStorage(customStorage) {
   if (customStorage) return customStorage;
@@ -44,7 +56,14 @@ export function getRevision(state) {
 export function createRepoClient(options = {}) {
   const repoUrl = options.repoUrl || "./data/calendar-state.json";
   const storage = getStorage(options.storage);
-  const validateFn = options.validateState || validateState;
+  const validateFn =
+    typeof options.validateState === "function"
+      ? options.validateState
+      : CoreMod.validateState;
+  const cloneFn =
+    typeof options.deepClone === "function"
+      ? options.deepClone
+      : fallbackDeepClone;
   const maxDrafts = Math.max(1, Number(options.maxDrafts) || MAX_DRAFT_HISTORY);
 
   let sourceInfo = {
@@ -65,7 +84,7 @@ export function createRepoClient(options = {}) {
     if (!v.ok) {
       throw new Error(`repo state invalid: ${(v.errors || []).join(", ")}`);
     }
-    return deepClone(parsed);
+    return cloneFn(parsed);
   }
 
   function loadCache() {
@@ -79,7 +98,7 @@ export function createRepoClient(options = {}) {
     writeJson(storage, REPO_KEYS.CACHE, {
       fetched_at: new Date().toISOString(),
       repo_revision: getRevision(state),
-      state: deepClone(state),
+      state: cloneFn(state),
     });
   }
 
@@ -99,10 +118,14 @@ export function createRepoClient(options = {}) {
       label: label || "draft",
       reason: reason || "",
       base_revision: getRevision(state),
-      state: deepClone(state),
+      state: cloneFn(state),
     };
     writeJson(storage, REPO_KEYS.DRAFTS, [entry, ...arr].slice(0, maxDrafts));
     return entry;
+  }
+
+  function cacheOrRepoSource() {
+    return sourceInfo.repoRevision ? "repo" : "cache";
   }
 
   async function loadInitial({ acceptMatchingDraft = true } = {}) {
@@ -131,7 +154,7 @@ export function createRepoClient(options = {}) {
       };
       return {
         ok: true,
-        state: draftMatches && acceptMatchingDraft ? deepClone(draftRec.state) : repoState,
+        state: draftMatches && acceptMatchingDraft ? cloneFn(draftRec.state) : repoState,
         sourceInfo,
         warning: sourceInfo.hasStaleDraft
           ? "Repo側が更新されたため、古いローカルドラフトは未適用です（設定・JSONから破棄/確認可能）。"
@@ -149,7 +172,7 @@ export function createRepoClient(options = {}) {
       };
       return {
         ok: true,
-        state: deepClone(cacheRec.state),
+        state: cloneFn(cacheRec.state),
         sourceInfo,
         warning: `Repo取得失敗（${fetchError}）。ローカルキャッシュを表示中です。`,
       };
@@ -174,12 +197,12 @@ export function createRepoClient(options = {}) {
     writeJson(storage, REPO_KEYS.DRAFT, {
       base_revision: baseRev,
       saved_at: savedAt,
-      state: deepClone(nextState),
+      state: cloneFn(nextState),
     });
     sourceInfo = { ...sourceInfo, source: "draft", draftSavedAt: savedAt };
     return {
       ok: true,
-      state: deepClone(nextState),
+      state: cloneFn(nextState),
       snapshot: entry,
       artifactJson: JSON.stringify(nextState, null, 2),
     };
@@ -193,10 +216,6 @@ export function createRepoClient(options = {}) {
       hasStaleDraft: false,
       draftSavedAt: null,
     };
-  }
-
-  function cacheOrRepoSource() {
-    return sourceInfo.repoRevision ? "repo" : "cache";
   }
 
   function listSnapshots() {
@@ -213,10 +232,10 @@ export function createRepoClient(options = {}) {
     writeJson(storage, REPO_KEYS.DRAFT, {
       base_revision: sourceInfo.repoRevision || target.base_revision || "unknown",
       saved_at: savedAt,
-      state: deepClone(target.state),
+      state: cloneFn(target.state),
     });
     sourceInfo = { ...sourceInfo, source: "draft", draftSavedAt: savedAt };
-    return { ok: true, state: deepClone(target.state), restored_snapshot: target };
+    return { ok: true, state: cloneFn(target.state), restored_snapshot: target };
   }
 
   function exportStateJson(stateOrOpts) {
