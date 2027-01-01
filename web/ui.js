@@ -548,26 +548,46 @@ export function createCalendarUI(container, deps) {
   }
 
   function resolveItemGlossaryMatch(glossaryList, item) {
+    const list = Array.isArray(glossaryList) ? glossaryList.filter((g) => g && !g.deleted) : [];
+    const explicitId = String(item?.glossary_id || item?.term_id || "").trim().toLowerCase();
+    if (explicitId) {
+      const direct = list.find((g) => String(g.id || "").toLowerCase() === explicitId);
+      if (direct) return direct;
+    }
+
     const tags = Array.isArray(item?.tags) ? item.tags.map((t) => String(t).toLowerCase()) : [];
     const idLower = String(item?.id || "").toLowerCase();
     const priorityOrder = [
       { id: "msq", keys: ["メジャーsq", "msq"] },
-      { id: "sq", keys: ["sq"] },
+      { id: "nisa", keys: ["nisa", "新nisa", "nisa_flow"] },
       { id: "fomc", keys: ["fomc"] },
       { id: "nfp", keys: ["nfp", "雇用統計"] },
       { id: "ex_div", keys: ["権利落ち", "divex", "期末需給", "中間需給"] },
-      { id: "nisa", keys: ["nisa"] },
+      { id: "sq", keys: ["sq"] },
     ];
+
+    let matchedRuleId = null;
     for (const rule of priorityOrder) {
       const hitByTag = tags.some((t) => rule.keys.some((k) => t === k || t.includes(k)));
       const hitById = rule.keys.some((k) => idLower.includes(k));
       if (hitByTag || hitById) {
-        const found = (glossaryList || []).find((g) => g && !g.deleted && g.id === rule.id);
+        matchedRuleId = rule.id;
+        const found = list.find((g) => g.id === rule.id);
         if (found) return found;
+        break;
       }
     }
-    const hay = [item?.id, item?.week_zone, ...(Array.isArray(item?.tags) ? item.tags : []), item?.note, item?.reason].join(" ");
-    return findGlossaryMatch(glossaryList, hay);
+
+    // 明示タグ/IDで特定できたのに用語集に未定義の場合は、week_zone による誤爆を避ける
+    if (matchedRuleId) return null;
+
+    const hay = [
+      item?.id,
+      ...(Array.isArray(item?.tags) ? item.tags : []),
+      item?.note,
+      item?.reason,
+    ].join(" ");
+    return findGlossaryMatch(list, hay);
   }
 
   function resolveDailyDetailDay(monthView) {
