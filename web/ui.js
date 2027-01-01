@@ -1,6 +1,46 @@
-// UI.js
-import { deepClone, maxLevel } from "./core.js";
-import { DEFAULT_GLOSSARY, findGlossaryMatches } from "./glossary.js";
+// web/ui.js
+import { CoreMod } from "./engine.js";
+
+const { deepClone, maxLevel } = CoreMod;
+
+const FALLBACK_GLOSSARY = Object.freeze([
+  {
+    id: "layer_l1_base",
+    term: "L1（l1_base：基礎暦・恒常季節性）",
+    aliases: ["L1", "l1_base", "基礎暦", "恒常季節性"],
+    category: "layer_reference",
+    category_label: "レイヤ・警戒度リファレンス",
+    default_level_hint: "WARN",
+    summary: "年をまたいで繰り返す需給・季節性のベースライン。",
+    alert_reason: "誤上書きや削除で全年カレンダーの環境認識が歪むため。",
+    watch_point: "L1変更時は単年イベント（L2/L3）との切り分けを確認。",
+    schema_ref: "l1_base",
+  },
+  {
+    id: "layer_l2_calendar",
+    term: "L2（l2_calendar：年次確定暦・定例イベント）",
+    aliases: ["L2", "l2_calendar", "年次確定暦"],
+    category: "layer_reference",
+    category_label: "レイヤ・警戒度リファレンス",
+    default_level_hint: "WARN",
+    summary: "当該年の確定日程やウィンドウを持つイベント。",
+    alert_reason: "日程ズレや欠落で前後ウィンドウの警戒帯ごと抜けるため。",
+    watch_point: "前年データの持ち越しや祝日ズレを点検。",
+    schema_ref: "l2_calendar",
+  },
+  {
+    id: "layer_l3_overlays",
+    term: "L3（l3_overlays：一時オーバーレイ・突発要因）",
+    aliases: ["L3", "l3_overlays", "オーバーレイ"],
+    category: "layer_reference",
+    category_label: "レイヤ・警戒度リファレンス",
+    default_level_hint: "INFO",
+    summary: "期間限定で差し込む追加警戒レイヤ。",
+    alert_reason: "期限切れ残存で判断が鈍るため。",
+    watch_point: "expires_on を必須とし、終了後は DISABLE を使う。",
+    schema_ref: "l3_overlays",
+  },
+]);
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -26,7 +66,23 @@ function levelRank(level) {
   return 0;
 }
 
-function fallbackFindGlossaryMatch(glossaryItems, text) {
+function defaultFindGlossaryMatches(glossaryItems, text) {
+  const src = String(text || "").toLowerCase();
+  if (!src || !Array.isArray(glossaryItems)) return [];
+  const hits = [];
+  for (const g of glossaryItems) {
+    if (!g || g.deleted) continue;
+    const terms = [g.term, ...(Array.isArray(g.aliases) ? g.aliases : [])];
+    const matched = terms.some((t) => {
+      const k = String(t || "").trim().toLowerCase();
+      return k.length >= 2 && src.includes(k);
+    });
+    if (matched) hits.push(g);
+  }
+  return hits;
+}
+
+function defaultFindGlossaryMatch(glossaryItems, text) {
   const src = String(text || "").toLowerCase();
   if (!src || !Array.isArray(glossaryItems)) return null;
   let best = null;
@@ -372,13 +428,37 @@ export function createCalendarUI(container, deps) {
     glossary: glossaryDeps = {},
   } = deps;
 
-  const baseGlossary = glossaryDeps.DEFAULT_GLOSSARY || DEFAULT_GLOSSARY;
-  const mergeGlossary = glossaryDeps.mergeGlossary || ((base, ov) => [...(base || []), ...(ov || [])]);
-  const extractGlossaryOverrides = glossaryDeps.extractGlossaryOverrides || ((s) => (Array.isArray(s?.glossary_overrides) ? s.glossary_overrides : []));
-  const upsertGlossaryOverride = glossaryDeps.upsertGlossaryOverride || null;
-  const validateGlossaryEntry = glossaryDeps.validateGlossaryEntry || ((e) => ({ ok: Boolean(e?.id && e?.term && e?.summary && e?.alert_reason), errors: [], entry: e }));
-  const findGlossaryMatch = glossaryDeps.findGlossaryMatch || fallbackFindGlossaryMatch;
-  const findGlossaryMatchesFn = glossaryDeps.findGlossaryMatches || findGlossaryMatches;
+  const baseGlossary = Array.isArray(glossaryDeps.DEFAULT_GLOSSARY)
+    ? glossaryDeps.DEFAULT_GLOSSARY
+    : FALLBACK_GLOSSARY;
+  const mergeGlossary =
+    typeof glossaryDeps.mergeGlossary === "function"
+      ? glossaryDeps.mergeGlossary
+      : (base, ov) => [...(base || []), ...(ov || [])];
+  const extractGlossaryOverrides =
+    typeof glossaryDeps.extractGlossaryOverrides === "function"
+      ? glossaryDeps.extractGlossaryOverrides
+      : (s) => (Array.isArray(s?.glossary_overrides) ? s.glossary_overrides : []);
+  const upsertGlossaryOverride =
+    typeof glossaryDeps.upsertGlossaryOverride === "function"
+      ? glossaryDeps.upsertGlossaryOverride
+      : null;
+  const validateGlossaryEntry =
+    typeof glossaryDeps.validateGlossaryEntry === "function"
+      ? glossaryDeps.validateGlossaryEntry
+      : (e) => ({
+          ok: Boolean(e?.id && e?.term && e?.summary && e?.alert_reason),
+          errors: [],
+          entry: e,
+        });
+  const findGlossaryMatch =
+    typeof glossaryDeps.findGlossaryMatch === "function"
+      ? glossaryDeps.findGlossaryMatch
+      : defaultFindGlossaryMatch;
+  const findGlossaryMatchesFn =
+    typeof glossaryDeps.findGlossaryMatches === "function"
+      ? glossaryDeps.findGlossaryMatches
+      : defaultFindGlossaryMatches;
 
   let state = deepClone(initialState);
   let activeTab = "summary";
@@ -591,7 +671,7 @@ export function createCalendarUI(container, deps) {
     };
     const check = validateGlossaryEntry(candidate);
     if (!check.ok) {
-      setStatus("err", `用語検証エラー: ${check.errors.join(" / ")}`);
+      setStatus("err", `用語検証エラー: ${(check.errors || []).join(" / ")}`);
       render();
       return;
     }
@@ -643,15 +723,11 @@ export function createCalendarUI(container, deps) {
 
   function restoreDefaultGlossaryEntry(entryId) {
     const currentOverrides = extractGlossaryOverrides(state).filter((x) => x.id !== entryId);
-    if (commitGlossaryChange(nextOverridesOr(currentOverrides), "glossary_restore", `glossary_restore:${entryId}`)) {
+    if (commitGlossaryChange(currentOverrides, "glossary_restore", `glossary_restore:${entryId}`)) {
       glossaryFocusId = entryId;
       setStatus("ok", `${entryId} を既定定義へ戻しました（ドラフト保存済み）`);
       render();
     }
-  }
-
-  function nextOverridesOr(list) {
-    return list;
   }
 
   function groupDaysByWeek(days) {
