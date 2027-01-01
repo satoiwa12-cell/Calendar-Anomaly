@@ -79,11 +79,15 @@
           }
           return { ok: true, state: res.state, warning: res.warning || null };
         },
-        exportStateJson(opts) {
+        exportStateJson(stateOrOpts) {
           const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
-          return repo.exportStateJson(current || opts);
+          const candidate = current || (stateOrOpts && stateOrOpts.state ? stateOrOpts.state : stateOrOpts);
+          return repo.exportStateJson(candidate);
         },
         importStateJson(rawText) {
+          if (typeof rawText !== "string" || !rawText.trim()) {
+            return { ok: false, error: "JSONテキストが空です。" };
+          }
           try {
             const parsed = JSON.parse(rawText);
             const candidate = normalizeIncomingState(parsed);
