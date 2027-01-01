@@ -2,7 +2,7 @@
 
 Produces normalized dry_run_patch-compatible JSON without mutating SSOT directly.
 Supports:
-- Static central bank master (FOMC / BOJ)
+- Static 2027 master files (central_banks / jp_macro / jp_market / us_macro)
 - FRED API (fred/release/dates with include_release_dates_with_no_data=true)
 - J-Quants API (calendar/earnings-date with free-tier 12-week delay handling)
 - Optional auxiliary calendar API (opt-in only, non-blocking on failure)
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -31,6 +31,26 @@ DEFAULT_FRED_RELEASES = {
     10: ("US CPI", "high"),
     50: ("US Employment Situation (NFP)", "high"),
     53: ("US GDP", "medium"),
+}
+DEFAULT_STATIC_MASTERS = [
+    Path("data/central_banks_2027.json"),
+    Path("data/jp_macro_2027.json"),
+    Path("data/jp_market_2027.json"),
+    Path("data/us_macro_2027.json"),
+]
+
+LEVEL_MAP = {
+    "ALERT": "ALERT",
+    "HIGH": "ALERT",
+    "WARN": "WARN",
+    "MEDIUM": "WARN",
+    "INFO": "INFO",
+    "LOW": "INFO",
+}
+POLARITY_MAP = {
+    "PLUS": "PLUS",
+    "MINUS": "MINUS",
+    "BOTH": "BOTH",
 }
 
 
@@ -62,6 +82,76 @@ def utc_to_jst_date(iso_or_date: str) -> str:
     return dt.astimezone(JST).date().isoformat()
 
 
+def _week_zone_from_date(date_str: str) -> str | None:
+    if len(date_str) != 10:
+        return None
+    try:
+        day = date.fromisoformat(date_str).day
+    except ValueError:
+        return None
+    if day <= 7:
+        return "W1_OPEN_NFP"
+    if day <= 14:
+        return "W2_SQ_CPI"
+    if day <= 21:
+        return "W3_CENTRAL"
+    return "W4_CLOSE_DIV"
+
+
+def normalize_event_record(
+    row: dict[str, Any],
+    *,
+    default_source: str,
+    default_layer: str = "l2_calendar",
+    default_level: str = "INFO",
+    default_polarity: str = "BOTH",
+) -> dict[str, Any]:
+    date_str = str(row["date"]).strip()
+    title = str(row.get("title") or "").strip()
+    ev_id = str(row.get("id") or make_event_id(default_source, date_str, title or "event"))
+
+    raw_layer = row.get("source_layer") or row.get("layer") or default_layer
+    layer = raw_layer if raw_layer in ALLOWED_LAYERS else "l2_calendar"
+
+    raw_level = str(row.get("level") or default_level).strip().upper()
+    level = LEVEL_MAP.get(raw_level, "INFO")
+
+    raw_polarity = str(row.get("polarity") or default_polarity).strip().upper()
+    polarity = POLARITY_MAP.get(raw_polarity, "BOTH")
+
+    note = str(row.get("note") or "").strip()
+    if title and not note:
+        merged_note = title
+    elif title and note and title not in note:
+        merged_note = f"{title} / {note}"
+    else:
+        merged_note = note
+
+    record: dict[str, Any] = {
+        "id": ev_id,
+        "source_layer": layer,
+        "date": date_str,
+        "title": title or ev_id,
+        "level": level,
+        "polarity": polarity,
+        "tags": list(row.get("tags") or [default_source]),
+        "source": str(row.get("source") or default_source),
+        "note": merged_note,
+    }
+    if len(date_str) == 10:
+        try:
+            dt = date.fromisoformat(date_str)
+            record["month"] = row.get("month") if row.get("month") is not None else dt.month
+            record["week_zone"] = row.get("week_zone") or _week_zone_from_date(date_str)
+        except ValueError:
+            pass
+    if "window" in row:
+        record["window"] = row["window"]
+    if "expires_on" in row:
+        record["expires_on"] = row["expires_on"]
+    return record
+
+
 def _http_get_json(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> Any:
     req = urllib.request.Request(url, headers=headers or {"User-Agent": "anomaly-cal-ingest/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -73,24 +163,54 @@ def load_central_banks(path: Path | None) -> tuple[list[dict[str, Any]], SourceR
         return [], SourceReport("central_banks", "skipped", warnings=["central banks master not found"])
     doc = json.loads(path.read_text(encoding="utf-8"))
     events: list[dict[str, Any]] = []
+    warnings: list[str] = []
     for row in doc.get("events", []):
-        date_str = str(row["date"])
-        ev_id = str(row.get("id") or make_event_id("cb", date_str, row.get("title", "meeting")))
-        layer = row.get("layer", "l2_calendar")
-        if layer not in ALLOWED_LAYERS:
-            layer = "l2_calendar"
-        events.append({
-            "id": ev_id,
-            "source_layer": layer,
-            "date": date_str,
-            "title": row.get("title", ev_id),
-            "level": row.get("level", "high"),
-            "polarity": row.get("polarity", "macro"),
-            "tags": row.get("tags", ["central_bank"]),
-            "source": "central_banks_master",
-            "note": row.get("note", ""),
-        })
-    return events, SourceReport("central_banks", "ok", fetched=len(events))
+        if not isinstance(row, dict) or not row.get("date"):
+            warnings.append(f"{path.name}: skipped malformed event row")
+            continue
+        events.append(
+            normalize_event_record(
+                row,
+                default_source="central_banks_master",
+                default_layer="l2_calendar",
+                default_level="ALERT",
+                default_polarity="BOTH",
+            )
+        )
+    status = "degraded" if warnings else "ok"
+    return events, SourceReport("central_banks", status, fetched=len(events), warnings=warnings)
+
+
+def load_static_masters(paths: list[Path]) -> tuple[list[dict[str, Any]], SourceReport]:
+    events: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    loaded_files = 0
+
+    for path in paths:
+        if not path.exists():
+            warnings.append(f"static master not found: {path}")
+            continue
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        loaded_files += 1
+        stem = path.stem
+        for row in doc.get("events", []):
+            if not isinstance(row, dict) or not row.get("date"):
+                warnings.append(f"{path.name}: skipped malformed event row")
+                continue
+            events.append(
+                normalize_event_record(
+                    row,
+                    default_source=stem,
+                    default_layer="l2_calendar",
+                    default_level="INFO",
+                    default_polarity="BOTH",
+                )
+            )
+
+    if loaded_files == 0:
+        return [], SourceReport("static_masters_2027", "skipped", warnings=warnings or ["no master files"])
+    status = "degraded" if warnings else "ok"
+    return events, SourceReport("static_masters_2027", status, fetched=len(events), warnings=warnings)
 
 
 def fetch_fred_releases(
@@ -151,16 +271,24 @@ def fetch_fred_releases(
                 continue
             future_count += 1
             ev_id = make_event_id("fred", date_str, f"r{release_id}")
-            events.append({
-                "id": ev_id,
-                "source_layer": "l2_calendar",
-                "date": date_str,
-                "title": f"{label} Release",
-                "level": level,
-                "polarity": "macro",
-                "tags": ["fred", f"release_{release_id}", "us"],
-                "source": "fred_api",
-            })
+            events.append(
+                normalize_event_record(
+                    {
+                        "id": ev_id,
+                        "source_layer": "l2_calendar",
+                        "date": date_str,
+                        "title": f"{label} Release",
+                        "level": level,
+                        "polarity": "BOTH",
+                        "tags": ["fred", f"release_{release_id}", "us"],
+                        "source": "fred_api",
+                    },
+                    default_source="fred_api",
+                    default_layer="l2_calendar",
+                    default_level=level,
+                    default_polarity="BOTH",
+                )
+            )
 
         if future_count == 0 and include_past_diagnostics:
             warnings.append(
@@ -197,16 +325,24 @@ def fetch_jquants_calendar(
             date_str = str(row.get("Date", ""))
             if not date_str:
                 continue
-            events.append({
-                "id": make_event_id("jquants", date_str, "holiday"),
-                "source_layer": "l2_calendar",
-                "date": date_str,
-                "title": "JP Market Holiday",
-                "level": "low",
-                "polarity": "market_regime",
-                "tags": ["jquants", "holiday", "jp"],
-                "source": "jquants_api",
-            })
+            events.append(
+                normalize_event_record(
+                    {
+                        "id": make_event_id("jquants", date_str, "holiday"),
+                        "source_layer": "l2_calendar",
+                        "date": date_str,
+                        "title": "JP Market Holiday",
+                        "level": "INFO",
+                        "polarity": "BOTH",
+                        "tags": ["jquants", "holiday", "jp"],
+                        "source": "jquants_api",
+                    },
+                    default_source="jquants_api",
+                    default_layer="l2_calendar",
+                    default_level="INFO",
+                    default_polarity="BOTH",
+                )
+            )
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
         warnings.append(f"markets/calendar failed: {exc}")
 
@@ -235,27 +371,38 @@ def fetch_aux_calendar(enabled: bool, api_url: str | None) -> tuple[list[dict[st
             continue
         date_str = utc_to_jst_date(raw_time)
         title = str(row.get("title") or row.get("event") or "aux_event")
-        events.append({
-            "id": make_event_id("aux", date_str, title),
-            "source_layer": "l3_overlays",
-            "date": date_str,
-            "title": title,
-            "level": str(row.get("importance") or "medium").lower(),
-            "polarity": "macro",
-            "tags": ["aux", "unverified_feed"],
-            "source": "aux_calendar_api",
-            "expires_on": row.get("expires_on") or date_str,
-        })
+        events.append(
+            normalize_event_record(
+                {
+                    "id": make_event_id("aux", date_str, title),
+                    "source_layer": "l3_overlays",
+                    "date": date_str,
+                    "title": title,
+                    "level": str(row.get("importance") or "WARN"),
+                    "polarity": "BOTH",
+                    "tags": ["aux", "unverified_feed"],
+                    "source": "aux_calendar_api",
+                    "expires_on": row.get("expires_on") or date_str,
+                },
+                default_source="aux_calendar_api",
+                default_layer="l3_overlays",
+                default_level="WARN",
+                default_polarity="BOTH",
+            )
+        )
     return events, SourceReport("aux_api", "ok", fetched=len(events))
 
 
 def build_patch_ops(state: dict[str, Any], events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     existing_ids: set[str] = set()
+    layers_obj = state.get("layers") if isinstance(state.get("layers"), dict) else {}
     for layer in ALLOWED_LAYERS:
-        for item in state.get("layers", {}).get(layer, []):
-            item_id = item.get("id")
-            if isinstance(item_id, str):
-                existing_ids.add(item_id)
+        for container in (layers_obj.get(layer, []), state.get(layer, [])):
+            if not isinstance(container, list):
+                continue
+            for item in container:
+                if isinstance(item, dict) and isinstance(item.get("id"), str):
+                    existing_ids.add(item["id"])
 
     ops: list[dict[str, Any]] = []
     seen_batch_ids: set[str] = set()
