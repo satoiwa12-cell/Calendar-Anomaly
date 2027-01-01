@@ -3,91 +3,72 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Alert-Only マーケットカレンダー（UI切り分け）</title>
+  <title>UI Mount Check</title>
 </head>
-<body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;">
+<body style="margin:0;background:#0b101b;color:#f1f5f9;font-family:monospace;padding:12px;">
   <div id="app"></div>
-  <pre id="diag" style="margin:12px;padding:12px;border:1px solid #38bdf8;border-radius:8px;white-space:pre-wrap;font-size:12px;line-height:1.5;">DIAG_START</pre>
+  <pre id="out" style="white-space:pre-wrap;font-size:12px;line-height:1.5;">M_START</pre>
   <script type="module">
+    const out = document.getElementById("out");
     const appEl = document.getElementById("app");
-    const diagEl = document.getElementById("diag");
-    const log = (m) => {
-      if (diagEl) diagEl.textContent += "\n" + m;
-    };
+    const log = (m) => { out.textContent += "\n" + m; };
+    window.addEventListener("error", (e) => log("WIN: " + (e.message || e.filename)));
+    window.addEventListener("unhandledrejection", (e) => log("REJ: " + (e.reason?.message || e.reason)));
 
-    window.addEventListener("error", (e) => log("WIN_ERR: " + (e.error?.stack || e.message || e.filename)));
-    window.addEventListener("unhandledrejection", (e) => log("REJ_ERR: " + (e.reason?.stack || e.reason?.message || e.reason)));
+    (async () => {
+      try {
+        const eng = await import("./engine.js");
+        const glo = await import("./glossary.js");
+        const repoMod = await import("./repo_client.js");
+        const patchMod = await import("./patch_io.js");
+        const uiMod = await import("./ui.js");
+        log("imports ok");
 
-    try {
-      const { CoreMod } = await import("./engine.js");
-      const GlossaryMod = await import("./glossary.js");
-      const { createRepoClient, normalizeIncomingState } = await import("./repo_client.js");
-      const { extractAndParsePatch, buildDiffPreview } = await import("./patch_io.js");
-      const { createCalendarUI } = await import("./ui.js");
-      log("1. imports ok");
+        const repo = repoMod.createRepoClient({
+          repoUrl: new URL("./state.bundle.json", import.meta.url).href,
+          validateState: eng.CoreMod.validateState,
+          deepClone: eng.CoreMod.deepClone,
+        });
+        const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
+        log("loadInitial: " + loaded?.ok);
+        if (!loaded?.ok) return;
 
-      const repoUrl = new URL("./state.bundle.json", import.meta.url).href;
-      const repo = createRepoClient({
-        repoUrl,
-        validateState: CoreMod.validateState,
-        deepClone: CoreMod.deepClone,
-      });
+        const storage = {
+          maxSnapshots: repo.maxSnapshots,
+          getSourceInfo: repo.getSourceInfo,
+          listSnapshots: repo.listSnapshots,
+          commitStateWithSnapshot: repo.commitStateWithSnapshot,
+          rollbackToSnapshot: repo.rollbackToSnapshot,
+          discardDraft: repo.discardDraft,
+          reloadFromRepo: async () => {
+            const r = await repo.loadInitial({ acceptMatchingDraft: false });
+            return r.ok ? { ok: true, state: r.state, warning: r.warning || null } : { ok: false, error: r.error || "reload failed" };
+          },
+          exportStateJson: (s) => repo.exportStateJson(s?.state ?? s),
+          importStateJson: (raw) => {
+            const c = repoMod.normalizeIncomingState(JSON.parse(raw));
+            const v = eng.CoreMod.validateState(c);
+            return v.ok ? { ok: true, state: c, imported_snapshots: 0 } : { ok: false, error: (v.errors || []).join(", ") };
+          },
+        };
 
-      const loaded = await repo.loadInitial({ acceptMatchingDraft: true });
-      log(`2. loadInitial ok=${loaded?.ok} err=${loaded?.error || ""}`);
-      if (!loaded?.ok || !loaded?.state) return;
-
-      let uiRef = null;
-      const storageAdapter = {
-        maxSnapshots: repo.maxSnapshots,
-        getSourceInfo: repo.getSourceInfo,
-        listSnapshots: repo.listSnapshots,
-        commitStateWithSnapshot: repo.commitStateWithSnapshot,
-        rollbackToSnapshot: repo.rollbackToSnapshot,
-        discardDraft: repo.discardDraft,
-        reloadFromRepo: async () => {
-          const res = await repo.loadInitial({ acceptMatchingDraft: false });
-          return res.ok
-            ? { ok: true, state: res.state, warning: res.warning || null }
-            : { ok: false, error: (res && res.error) || "reload failed" };
-        },
-        exportStateJson: (stateOrOpts) => {
-          const current = uiRef && typeof uiRef.getState === "function" ? uiRef.getState() : null;
-          const candidate = current || (stateOrOpts && stateOrOpts.state ? stateOrOpts.state : stateOrOpts);
-          return repo.exportStateJson(candidate);
-        },
-        importStateJson: (rawText) => {
-          const parsed = JSON.parse(rawText);
-          const candidate = normalizeIncomingState(parsed);
-          const v = CoreMod.validateState(candidate);
-          return v.ok
-            ? { ok: true, state: candidate, imported_snapshots: 0 }
-            : { ok: false, error: (v.errors || []).join(", ") };
-        },
-      };
-
-      const glossaryConfig = GlossaryMod.GlossaryMod || GlossaryMod;
-      log("3. calling createCalendarUI...");
-      uiRef = createCalendarUI(appEl, {
-        buildMonthView: CoreMod.buildMonthView,
-        validatePatch: CoreMod.validatePatch,
-        applyPatch: CoreMod.applyPatch,
-        extractAndParsePatch,
-        buildDiffPreview,
-        storage: storageAdapter,
-        initialState: loaded.state,
-        glossary: glossaryConfig,
-      });
-      log("4. createCalendarUI returned");
-
-      if (loaded.warning && uiRef && typeof uiRef.setStatus === "function") {
-        uiRef.setStatus("warn", loaded.warning);
-        if (typeof uiRef.render === "function") uiRef.render();
+        log("before ui");
+        uiMod.createCalendarUI(appEl, {
+          buildMonthView: eng.CoreMod.buildMonthView,
+          validatePatch: eng.CoreMod.validatePatch,
+          applyPatch: eng.CoreMod.applyPatch,
+          extractAndParsePatch: patchMod.extractAndParsePatch,
+          buildDiffPreview: patchMod.buildDiffPreview,
+          storage,
+          initialState: loaded.state,
+          glossary: glo.GlossaryMod || glo,
+        });
+        log("after ui");
+        out.style.display = "none";
+      } catch (e) {
+        log("CATCH: " + (e?.stack || e?.message || e));
       }
-      if (diagEl) diagEl.remove();
-    } catch (e) {
-      log("CATCH: " + (e?.stack || e?.message || e));
-    }
+    })();
   </script>
 </body>
 </html>
