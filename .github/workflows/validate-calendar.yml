@@ -1,24 +1,72 @@
 name: Validate Calendar Data
+
 on:
   pull_request:
-    paths: ["data/calendar-state.json", "core.js", "glossary.js"]
+    paths:
+      - "data/calendar-state.json"
+      - "core.js"
+      - "glossary.js"
+      - "index.html"
+      - "UI.js"
+      - "repo_client.js"
   push:
-    branches: [main]
-    paths: ["data/calendar-state.json", "core.js", "glossary.js"]
+    branches:
+      - main
+    paths:
+      - "data/calendar-state.json"
+      - "core.js"
+      - "glossary.js"
+      - "index.html"
+      - "UI.js"
+      - "repo_client.js"
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: |
+
+      - name: Validate calendar state and ID uniqueness
+        run: |
           node --input-type=module -e '
             import fs from "node:fs";
             import { validateState } from "./core.js";
-            const state = JSON.parse(fs.readFileSync("./data/calendar-state.json", "utf8"));
+
+            const raw = fs.readFileSync("./data/calendar-state.json", "utf8");
+            const state = JSON.parse(raw);
             const res = validateState(state);
-            if (!res.ok) { console.error(res.errors); process.exit(1); }
-            console.log("OK:", state.meta?.repo_revision, "L2:", state.l2_calendar.length);
+            if (!res.ok) {
+              console.error("validateState failed:", res.errors);
+              process.exit(1);
+            }
+
+            const checkUnique = (list, name) => {
+              const seen = new Set();
+              for (const item of list || []) {
+                if (!item?.id) {
+                  console.error(`${name}: missing id`);
+                  process.exit(1);
+                }
+                if (seen.has(item.id)) {
+                  console.error(`${name}: duplicate id ${item.id}`);
+                  process.exit(1);
+                }
+                seen.add(item.id);
+              }
+              return seen.size;
+            };
+
+            const l1Count = checkUnique(state.l1_base, "l1_base");
+            const l2Count = checkUnique(state.l2_calendar, "l2_calendar");
+            const l3Count = checkUnique(state.l3_overlays, "l3_overlays");
+
+            console.log(
+              `OK rev=${state.meta?.repo_revision || "-"} L1=${l1Count} L2=${l2Count} L3=${l3Count}`
+            );
           '
