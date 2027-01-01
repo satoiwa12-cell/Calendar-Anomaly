@@ -16,21 +16,22 @@ export function validatePatch(patch, state) {
 export function buildDiffPreview(currentState, patch) {
   const base = PatchIOMod.buildDiffPreview(currentState, patch);
   const rows = (base.rows || []).map((row) => {
-    const op = String(row.op || "").toUpperCase();
-    const layer = String(row.layer || "L3").toUpperCase();
+    const op = String(row.op || "").trim().toUpperCase();
+    const rawLayer = row.layer == null ? "" : String(row.layer).trim().toUpperCase();
     const invalidOp = !VALID_OPS.has(op);
-    const invalidLayer = !VALID_LAYERS.has(layer);
-    const requiresL1Confirm = layer === "L1" && L1_PROTECTED_OPS.has(op) && !row.will_skip;
+    const invalidLayer = !VALID_LAYERS.has(rawLayer);
+    const willSkip = Boolean(row.will_skip) || invalidOp || invalidLayer;
+    const requiresL1Confirm = rawLayer === "L1" && L1_PROTECTED_OPS.has(op) && !willSkip;
     return {
       ...row,
       op,
-      layer,
+      layer: rawLayer || "(empty)",
       requires_l1_confirm: requiresL1Confirm,
-      will_skip: Boolean(row.will_skip) || invalidOp || invalidLayer,
+      will_skip: willSkip,
       skip_reason: invalidOp
         ? `未対応のop: ${op || "(empty)"}`
         : invalidLayer
-          ? `未対応のlayer: ${layer}`
+          ? `未対応のlayer: ${rawLayer || "(empty)"}`
           : row.skip_reason || "",
     };
   });
@@ -45,12 +46,22 @@ export function buildDiffPreview(currentState, patch) {
 }
 
 export function formatCommitPatchArtifact(patch, state) {
-  const baseRevision = patch?.base_revision || state?.meta?.repo_revision || "unknown";
+  const srcPatch = patch && typeof patch === "object" ? patch : {};
+  const baseRevision = srcPatch.base_revision || state?.meta?.repo_revision || "unknown";
+  const rawOps = Array.isArray(srcPatch.operations) ? srcPatch.operations : [];
+  const operations = CoreMod.deepClone(rawOps).map((opItem) => {
+    if (!opItem || typeof opItem !== "object") return opItem;
+    return {
+      ...opItem,
+      op: String(opItem.op || "").trim().toUpperCase(),
+      layer: String(opItem.layer || "").trim().toUpperCase(),
+    };
+  });
   const normalized = {
-    patch_version: patch?.patch_version || `draft-${new Date().toISOString().slice(0, 10)}`,
+    patch_version: srcPatch.patch_version || `draft-${new Date().toISOString().slice(0, 10)}`,
     base_revision: baseRevision,
-    reason: patch?.reason || "Calendar patch",
-    operations: CoreMod.deepClone(Array.isArray(patch?.operations) ? patch.operations : []),
+    reason: srcPatch.reason || "Calendar patch",
+    operations,
   };
   return JSON.stringify(normalized, null, 2);
 }
