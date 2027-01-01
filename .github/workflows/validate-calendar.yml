@@ -4,21 +4,25 @@ on:
   pull_request:
     paths:
       - "data/calendar-state.json"
-      - "core.js"
-      - "glossary.js"
-      - "index.html"
-      - "UI.js"
-      - "repo_client.js"
+      - "web/data/calendar-state.json"
+      - "web/engine.js"
+      - "web/glossary.js"
+      - "web/index.html"
+      - "web/ui.js"
+      - "web/repo_client.js"
+      - "web/patch_io.js"
   push:
     branches:
       - main
     paths:
       - "data/calendar-state.json"
-      - "core.js"
-      - "glossary.js"
-      - "index.html"
-      - "UI.js"
-      - "repo_client.js"
+      - "web/data/calendar-state.json"
+      - "web/engine.js"
+      - "web/glossary.js"
+      - "web/index.html"
+      - "web/ui.js"
+      - "web/repo_client.js"
+      - "web/patch_io.js"
 
 jobs:
   validate:
@@ -36,11 +40,21 @@ jobs:
         run: |
           node --input-type=module -e '
             import fs from "node:fs";
-            import { validateState } from "./core.js";
+            import { CoreMod } from "./web/engine.js";
 
-            const raw = fs.readFileSync("./data/calendar-state.json", "utf8");
+            const candidates = [
+              "./data/calendar-state.json",
+              "./web/data/calendar-state.json",
+            ];
+            const jsonPath = candidates.find((p) => fs.existsSync(p));
+            if (!jsonPath) {
+              console.error("calendar-state.json not found in:", candidates.join(", "));
+              process.exit(1);
+            }
+
+            const raw = fs.readFileSync(jsonPath, "utf8");
             const state = JSON.parse(raw);
-            const res = validateState(state);
+            const res = CoreMod.validateState(state);
             if (!res.ok) {
               console.error("validateState failed:", res.errors);
               process.exit(1);
@@ -67,6 +81,6 @@ jobs:
             const l3Count = checkUnique(state.l3_overlays, "l3_overlays");
 
             console.log(
-              `OK rev=${state.meta?.repo_revision || "-"} L1=${l1Count} L2=${l2Count} L3=${l3Count}`
+              `OK path=${jsonPath} rev=${state.meta?.repo_revision || "-"} L1=${l1Count} L2=${l2Count} L3=${l3Count}`
             );
           '
